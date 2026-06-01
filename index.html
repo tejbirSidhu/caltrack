@@ -7,481 +7,195 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Track" />
   <title>Track</title>
-  <link rel="manifest" href="manifest.json" />
+  <link rel="manifest" href="/caltrack/manifest.json" />
   <link rel="apple-touch-icon" href="icon.png" />
   <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
     :root {
-      --bg: #0a0a0a;
-      --bg2: #111111;
-      --bg3: #1a1a1a;
-      --border: #2a2a2a;
-      --accent: #e8ff47;
-      --accent2: #47ffc8;
-      --text: #f0f0f0;
-      --muted: #666;
-      --red: #ff5c5c;
-      --radius: 16px;
+      --bg:#0a0a0a; --bg2:#111111; --bg3:#1a1a1a; --border:#2a2a2a;
+      --accent:#e8ff47; --accent2:#47ffc8; --text:#f0f0f0; --muted:#666;
+      --red:#ff5c5c; --water:#47b8ff; --radius:16px;
     }
-
     body.light-mode {
-      --bg: #f5f5f5;
-      --bg2: #ffffff;
-      --bg3: #ebebeb;
-      --border: #dddddd;
-      --text: #111111;
-      --muted: #999;
+      --bg:#f0f0f0; --bg2:#ffffff; --bg3:#e8e8e8;
+      --border:#d8d8d8; --text:#111111; --muted:#888;
     }
+    html,body { background:var(--bg); color:var(--text); font-family:'Syne',sans-serif; min-height:100dvh; overflow-x:hidden; }
+    .app { max-width:430px; margin:0 auto; min-height:100dvh; display:flex; flex-direction:column; padding:env(safe-area-inset-top,20px) 0 env(safe-area-inset-bottom,20px); }
 
-    html, body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Syne', sans-serif;
-      min-height: 100dvh;
-      overflow-x: hidden;
+    /* HEADER */
+    .header { padding:24px 24px 0; display:flex; justify-content:space-between; align-items:flex-start; }
+    .header-left h1 { font-size:28px; font-weight:800; letter-spacing:-1px; }
+    .date-label { font-family:'DM Mono',monospace; font-size:11px; color:var(--muted); margin-top:2px; letter-spacing:1px; text-transform:uppercase; }
+    .settings-btn { background:var(--bg3); border:1px solid var(--border); border-radius:12px; width:40px; height:40px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:16px; transition:transform 0.15s; }
+    .settings-btn:active { transform:scale(0.92); }
+
+    /* SCROLL */
+    .scroll-area { flex:1; overflow-y:auto; padding:20px 24px 24px; display:flex; flex-direction:column; gap:14px; }
+
+    /* METRIC CARDS */
+    .metric-card { background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius); padding:18px 20px; position:relative; overflow:hidden; }
+    .metric-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:var(--accent-color,var(--accent)); opacity:0.75; }
+    .metric-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; }
+    .metric-name { font-size:10px; font-family:'DM Mono',monospace; letter-spacing:2.5px; text-transform:uppercase; color:var(--muted); }
+    .metric-emoji { font-size:17px; }
+    .metric-values { display:flex; align-items:baseline; gap:4px; margin-bottom:11px; }
+    .metric-current { font-size:36px; font-weight:800; letter-spacing:-2px; line-height:1; color:var(--accent-color,var(--accent)); }
+    .metric-sep { font-size:18px; color:var(--muted); font-weight:300; }
+    .metric-goal { font-size:18px; color:var(--muted); font-weight:500; }
+    .metric-unit { font-family:'DM Mono',monospace; font-size:11px; color:var(--muted); margin-left:2px; }
+    .progress-track { height:5px; background:var(--bg3); border-radius:99px; overflow:hidden; }
+    .progress-fill { height:100%; border-radius:99px; background:var(--accent-color,var(--accent)); transition:width 0.5s cubic-bezier(0.34,1.56,0.64,1); max-width:100%; }
+    .progress-pct { font-family:'DM Mono',monospace; font-size:10px; color:var(--muted); margin-top:5px; text-align:right; }
+
+    /* WATER SECTION */
+    .water-section { background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius); padding:20px 20px 22px; position:relative; overflow:hidden; }
+    .water-section::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:var(--water); opacity:0.7; }
+    .water-top-row { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:3px; }
+    .water-lbl { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--muted); margin-bottom:5px; }
+    .water-streak-title { font-size:16px; font-weight:700; color:var(--water); letter-spacing:-0.3px; transition:color 0.4s; }
+    .water-streak-pill { display:flex; align-items:center; gap:6px; background:rgba(71,184,255,0.07); border:1px solid rgba(71,184,255,0.18); border-radius:12px; padding:7px 14px; transition:all 0.4s; }
+    .wsp-num { font-family:'DM Mono',monospace; font-size:22px; font-weight:500; color:var(--water); line-height:1; transition:color 0.4s; }
+    .wsp-lbl { font-family:'DM Mono',monospace; font-size:9px; color:rgba(71,184,255,0.5); text-transform:uppercase; letter-spacing:1px; line-height:1.3; }
+    .water-yesterday { font-family:'DM Mono',monospace; font-size:11px; color:var(--muted); margin-bottom:22px; min-height:15px; letter-spacing:0.2px; }
+
+    /* CUP */
+    .cup-outer { display:flex; flex-direction:column; align-items:center; margin-bottom:20px; }
+    .water-cup {
+      position:relative; width:190px; height:272px;
+      border:2px solid rgba(71,184,255,0.24); border-radius:4px 4px 34px 34px;
+      overflow:hidden; background:rgba(71,184,255,0.022);
+      clip-path:polygon(5% 0%,95% 0%,100% 100%,0% 100%);
+      transition:border-color 0.6s,box-shadow 0.6s;
     }
+    .cup-shine { position:absolute; top:0; left:10px; width:11px; height:70%; background:linear-gradient(180deg,rgba(255,255,255,0.05) 0%,transparent 100%); z-index:4; pointer-events:none; border-radius:0 0 6px 6px; }
+    .cup-tick { position:absolute; right:13px; height:1px; width:13px; background:rgba(255,255,255,0.07); z-index:3; }
+    .water-fill { position:absolute; bottom:0; left:0; right:0; height:0%; background:var(--water); z-index:1; transition:height 0.88s cubic-bezier(0.34,1.1,0.64,1); }
+    .water-fill::before { content:''; position:absolute; top:-11px; left:-12%; width:124%; height:22px; background:rgba(110,200,255,0.48); border-radius:53% 47% 50% 50%/100% 100% 0 0; animation:waveA 2.9s ease-in-out infinite; }
+    .water-fill::after  { content:''; position:absolute; top:-7px;  left:-20%; width:140%; height:14px; background:rgba(71,184,255,0.36); border-radius:47% 53% 50% 50%/100% 100% 0 0; animation:waveB 2.1s ease-in-out infinite reverse; }
+    @keyframes waveA { 0%,100%{transform:translateX(0) scaleY(1) scaleX(1)} 35%{transform:translateX(3.5%) scaleY(1.3) scaleX(0.98)} 68%{transform:translateX(-2.5%) scaleY(0.82) scaleX(1.01)} }
+    @keyframes waveB { 0%,100%{transform:translateX(0) scaleY(1)} 50%{transform:translateX(4.5%) scaleY(1.25)} }
+    .cup-oz { position:absolute; inset:0; z-index:2; display:flex; flex-direction:column; align-items:center; justify-content:center; pointer-events:none; }
+    .cup-oz-num { font-family:'Syne',sans-serif; font-size:62px; font-weight:800; letter-spacing:-4px; line-height:1; color:var(--text); transition:color 0.4s,text-shadow 0.4s; }
+    .cup-oz-unit { font-family:'DM Mono',monospace; font-size:11px; color:var(--muted); letter-spacing:3px; margin-top:4px; transition:color 0.4s; }
+    .cup-sub { font-family:'DM Mono',monospace; font-size:10px; color:var(--muted); margin-top:10px; letter-spacing:1px; }
 
-    .app {
-      max-width: 430px;
-      margin: 0 auto;
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-      padding: env(safe-area-inset-top, 20px) 0 env(safe-area-inset-bottom, 20px);
-    }
+    /* MILESTONES */
+    .water-cup.m1 { border-color:rgba(200,160,60,0.4); }
+    .water-cup.m2 { border-color:rgba(71,184,255,0.52); box-shadow:0 0 18px rgba(71,184,255,0.13); }
+    .water-cup.m3 { border-color:rgba(200,160,60,0.62); box-shadow:0 0 24px rgba(200,160,60,0.15); }
+    .water-cup.m3 .water-fill { background:#c8a03c; }
+    .water-cup.m3 .water-fill::before { background:rgba(220,180,80,0.48); }
+    .water-cup.m3 .water-fill::after  { background:rgba(200,160,60,0.32); }
+    @keyframes m4pulse { 0%,100%{box-shadow:0 0 18px rgba(200,160,60,0.28)} 50%{box-shadow:0 0 42px rgba(200,160,60,0.55)} }
+    .water-cup.m4 { border-color:#c8a03c; animation:m4pulse 2.2s ease-in-out infinite; }
+    .water-cup.m4 .water-fill { background:#c8a03c; }
+    .water-cup.m4 .water-fill::before { background:rgba(220,180,80,0.48); }
+    .water-cup.m4 .water-fill::after  { background:rgba(200,160,60,0.32); }
 
-    .header {
-      padding: 24px 24px 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-    }
+    /* QUICK ADD */
+    .water-quick { display:flex; gap:8px; margin-bottom:9px; }
+    .wq-btn { flex:1; height:46px; background:var(--bg3); border:1px solid var(--border); border-radius:12px; color:var(--water); font-family:'DM Mono',monospace; font-size:12px; font-weight:500; letter-spacing:0.5px; cursor:pointer; transition:all 0.12s; }
+    .wq-btn:active { transform:scale(0.94); background:rgba(71,184,255,0.09); border-color:rgba(71,184,255,0.28); }
+    .water-custom { display:flex; gap:8px; }
+    .water-custom-input { flex:1; background:var(--bg3); border:1px solid var(--border); border-radius:12px; padding:13px 14px; color:var(--text); font-family:'DM Mono',monospace; font-size:13px; outline:none; transition:border-color 0.2s; -moz-appearance:textfield; }
+    .water-custom-input::-webkit-outer-spin-button,.water-custom-input::-webkit-inner-spin-button{-webkit-appearance:none}
+    .water-custom-input::placeholder{color:var(--muted)}
+    .water-custom-input:focus{border-color:var(--water)}
+    .water-custom-btn { background:rgba(71,184,255,0.1); border:1px solid rgba(71,184,255,0.22); border-radius:12px; padding:0 22px; color:var(--water); font-family:'Syne',sans-serif; font-size:14px; font-weight:700; cursor:pointer; white-space:nowrap; transition:all 0.12s; }
+    .water-custom-btn:active { transform:scale(0.95); background:rgba(71,184,255,0.18); }
 
-    .header-left h1 {
-      font-size: 28px;
-      font-weight: 800;
-      letter-spacing: -1px;
-      color: var(--text);
-    }
+    /* INPUT BLOCK */
+    .input-block { display:flex; flex-direction:column; gap:8px; }
+    .manual-area { display:flex; gap:8px; }
+    .manual-input { flex:1; background:var(--bg2); border:1px solid var(--border); border-radius:12px; padding:14px 16px; color:var(--text); font-family:'DM Mono',monospace; font-size:13px; outline:none; transition:border-color 0.2s; }
+    .manual-input::placeholder{color:var(--muted)}
+    .manual-input:focus{border-color:var(--accent)}
+    .manual-submit { background:var(--bg3); border:1px solid var(--border); border-radius:12px; padding:0 18px; color:var(--accent); font-family:'Syne',sans-serif; font-size:13px; font-weight:700; cursor:pointer; transition:all 0.15s; white-space:nowrap; }
+    .manual-submit:active{transform:scale(0.95)}
+    .voice-btn { width:100%; height:64px; background:var(--accent); border:none; border-radius:var(--radius); display:flex; align-items:center; justify-content:center; gap:12px; cursor:pointer; font-family:'Syne',sans-serif; font-size:15px; font-weight:700; color:#0a0a0a; letter-spacing:0.5px; transition:all 0.2s; }
+    .voice-btn.listening { background:var(--red); color:white; animation:pulse 1s ease infinite; }
+    @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(255,92,92,0.4)} 50%{box-shadow:0 0 0 12px rgba(255,92,92,0)} }
+    .voice-btn:active{transform:scale(0.97)}
+    .mic-icon{font-size:20px}
+    .voice-status{text-align:center;font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);min-height:16px}
 
-    .date-label {
-      font-family: 'DM Mono', monospace;
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 2px;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-    }
+    /* LOG */
+    .section-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);padding:0 2px}
+    .log-list{display:flex;flex-direction:column;gap:8px}
+    .log-item{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;animation:slideIn 0.28s ease}
+    @keyframes slideIn{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
+    .log-time{font-family:'DM Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:3px}
+    .log-desc{font-size:13px;font-weight:600}
+    .log-right{display:flex;align-items:center;gap:10px}
+    .log-vals{text-align:right}
+    .log-cal{font-size:14px;font-weight:700;color:var(--accent)}
+    .log-prot{font-family:'DM Mono',monospace;font-size:10px;color:var(--accent2)}
+    .log-delete{background:none;border:none;color:var(--muted);font-size:16px;cursor:pointer;padding:4px;border-radius:6px;transition:color 0.2s}
+    .log-delete:active{color:var(--red)}
+    .empty-log{text-align:center;padding:32px 0;color:var(--muted);font-family:'DM Mono',monospace;font-size:12px;letter-spacing:1px}
 
-    .settings-btn {
-      background: var(--bg3);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      width: 40px;
-      height: 40px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      font-size: 16px;
-      transition: all 0.2s;
-    }
+    /* TOAST */
+    .toast{position:fixed;bottom:32px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--bg3);border:1px solid var(--border);border-radius:12px;padding:12px 20px;font-family:'DM Mono',monospace;font-size:12px;color:var(--text);opacity:0;transition:all 0.3s;pointer-events:none;white-space:nowrap;z-index:100}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-    .settings-btn:active { transform: scale(0.94); }
+    /* SETTINGS */
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.8);z-index:200;display:none;align-items:flex-end}
+    .modal-overlay.open{display:flex}
+    .modal{background:var(--bg2);border:1px solid var(--border);border-radius:24px 24px 0 0;padding:24px;width:100%;max-height:80vh;overflow-y:auto;animation:slideUp 0.3s ease}
+    @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+    .modal-title{font-size:20px;font-weight:800;margin-bottom:20px}
+    .modal-section{margin-bottom:20px}
+    .modal-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+    .goal-row{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+    .goal-input{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px 14px;color:var(--text);font-family:'DM Mono',monospace;font-size:14px;outline:none}
+    .goal-input:focus{border-color:var(--accent)}
+    .goal-label-text{font-size:13px;color:var(--muted);width:80px}
+    .modal-btn{width:100%;padding:16px;border-radius:12px;border:none;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;cursor:pointer;margin-bottom:10px}
+    .modal-btn-primary{background:var(--accent);color:#0a0a0a}
+    .modal-btn-danger{background:var(--bg3);color:var(--red);border:1px solid var(--border)}
 
-    .scroll-area {
-      flex: 1;
-      overflow-y: auto;
-      padding: 20px 24px 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .metric-card {
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px 20px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .metric-card::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 2px;
-      background: var(--accent-color, var(--accent));
-      opacity: 0.7;
-    }
-
-    .metric-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 14px;
-    }
-
-    .metric-name {
-      font-size: 11px;
-      font-family: 'DM Mono', monospace;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-
-    .metric-emoji { font-size: 18px; }
-
-    .metric-values {
-      display: flex;
-      align-items: baseline;
-      gap: 4px;
-      margin-bottom: 12px;
-    }
-
-    .metric-current {
-      font-size: 36px;
-      font-weight: 800;
-      letter-spacing: -2px;
-      line-height: 1;
-      color: var(--accent-color, var(--accent));
-    }
-
-    .metric-sep {
-      font-size: 18px;
-      color: var(--muted);
-      font-weight: 300;
-    }
-
-    .metric-goal {
-      font-size: 18px;
-      color: var(--muted);
-      font-weight: 500;
-    }
-
-    .metric-unit {
-      font-family: 'DM Mono', monospace;
-      font-size: 11px;
-      color: var(--muted);
-      margin-left: 2px;
-    }
-
-    .progress-track {
-      height: 6px;
-      background: var(--bg3);
-      border-radius: 99px;
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      height: 100%;
-      border-radius: 99px;
-      background: var(--accent-color, var(--accent));
-      transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-      max-width: 100%;
-    }
-
-    .progress-pct {
-      font-family: 'DM Mono', monospace;
-      font-size: 10px;
-      color: var(--muted);
-      margin-top: 6px;
-      text-align: right;
-    }
-
-    /* ── Input area (now inline in scroll) ── */
-    .input-block {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .manual-area {
-      display: flex;
-      gap: 8px;
-    }
-
-    .manual-input {
-      flex: 1;
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-      color: var(--text);
-      font-family: 'DM Mono', monospace;
-      font-size: 13px;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    .manual-input::placeholder { color: var(--muted); }
-    .manual-input:focus { border-color: var(--accent); }
-
-    .manual-submit {
-      background: var(--bg3);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 0 18px;
-      color: var(--accent);
-      font-family: 'Syne', sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s;
-      white-space: nowrap;
-    }
-
-    .manual-submit:active { transform: scale(0.95); }
-
-    .voice-btn {
-      width: 100%;
-      height: 64px;
-      background: var(--accent);
-      border: none;
-      border-radius: var(--radius);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      cursor: pointer;
-      font-family: 'Syne', sans-serif;
-      font-size: 15px;
-      font-weight: 700;
-      color: #0a0a0a;
-      letter-spacing: 0.5px;
-      transition: all 0.2s;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .voice-btn.listening {
-      background: var(--red);
-      color: white;
-      animation: pulse 1s ease infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 92, 92, 0.4); }
-      50% { box-shadow: 0 0 0 12px rgba(255, 92, 92, 0); }
-    }
-
-    .voice-btn:active { transform: scale(0.97); }
-    .mic-icon { font-size: 20px; }
-
-    .voice-status {
-      text-align: center;
-      font-family: 'DM Mono', monospace;
-      font-size: 11px;
-      color: var(--muted);
-      min-height: 16px;
-    }
-
-    /* ── Log ── */
-    .section-label {
-      font-family: 'DM Mono', monospace;
-      font-size: 10px;
-      letter-spacing: 3px;
-      text-transform: uppercase;
-      color: var(--muted);
-      padding: 0 2px;
-    }
-
-    .log-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .log-item {
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      animation: slideIn 0.3s ease;
-    }
-
-    @keyframes slideIn {
-      from { opacity: 0; transform: translateY(-8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .log-time {
-      font-family: 'DM Mono', monospace;
-      font-size: 10px;
-      color: var(--muted);
-      margin-bottom: 3px;
-    }
-
-    .log-desc {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .log-right {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .log-vals { text-align: right; }
-
-    .log-cal {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--accent);
-    }
-
-    .log-prot {
-      font-family: 'DM Mono', monospace;
-      font-size: 10px;
-      color: var(--accent2);
-    }
-
-    .log-delete {
-      background: none;
-      border: none;
-      color: var(--muted);
-      font-size: 16px;
-      cursor: pointer;
-      padding: 4px;
-      border-radius: 6px;
-      transition: color 0.2s;
-    }
-
-    .log-delete:active { color: var(--red); }
-
-    .empty-log {
-      text-align: center;
-      padding: 32px 0;
-      color: var(--muted);
-      font-family: 'DM Mono', monospace;
-      font-size: 12px;
-      letter-spacing: 1px;
-    }
-
-    /* ── Toast ── */
-    .toast {
-      position: fixed;
-      bottom: 32px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: var(--bg3);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 20px;
-      font-family: 'DM Mono', monospace;
-      font-size: 12px;
-      color: var(--text);
-      opacity: 0;
-      transition: all 0.3s;
-      pointer-events: none;
-      white-space: nowrap;
-      z-index: 100;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    /* ── Settings Modal ── */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.8);
-      z-index: 200;
-      display: none;
-      align-items: flex-end;
-    }
-
-    .modal-overlay.open { display: flex; }
-
-    .modal {
-      background: var(--bg2);
-      border: 1px solid var(--border);
-      border-radius: 24px 24px 0 0;
-      padding: 24px;
-      width: 100%;
-      max-height: 80vh;
-      overflow-y: auto;
-      animation: slideUp 0.3s ease;
-    }
-
-    @keyframes slideUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
-    }
-
-    .modal-title {
-      font-size: 20px;
-      font-weight: 800;
-      margin-bottom: 20px;
-    }
-
-    .modal-section { margin-bottom: 20px; }
-
-    .modal-label {
-      font-family: 'DM Mono', monospace;
-      font-size: 10px;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
-
-    .goal-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .goal-input {
-      flex: 1;
-      background: var(--bg3);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      color: var(--text);
-      font-family: 'DM Mono', monospace;
-      font-size: 14px;
-      outline: none;
-    }
-
-    .goal-input:focus { border-color: var(--accent); }
-
-    .goal-label-text {
-      font-size: 13px;
-      color: var(--muted);
-      width: 80px;
-    }
-
-    .modal-btn {
-      width: 100%;
-      padding: 16px;
-      border-radius: 12px;
-      border: none;
-      font-family: 'Syne', sans-serif;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-bottom: 10px;
-    }
-
-    .modal-btn-primary { background: var(--accent); color: #0a0a0a; }
-    .modal-btn-danger { background: var(--bg3); color: var(--red); border: 1px solid var(--border); }
+    /* CELEBRATION */
+    .cel-overlay{position:fixed;inset:0;z-index:9999;background:#04101c;display:flex;flex-direction:column;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.7s ease;overflow:hidden;cursor:pointer}
+    .cel-overlay.active{opacity:1;pointer-events:all}
+    .cel-glow{position:absolute;inset:0;background:radial-gradient(circle at 50% 44%,rgba(71,184,255,0.2) 0%,rgba(4,16,40,0.7) 58%,transparent 72%);animation:celGlow 3.5s ease-in-out infinite}
+    @keyframes celGlow{0%,100%{transform:scale(1);opacity:0.75}50%{transform:scale(1.1);opacity:1}}
+    .cel-ring{position:absolute;left:50%;top:42%;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;border:1.5px solid rgba(71,184,255,0.2);animation:celRing 3.2s ease-out infinite}
+    .cel-ring:nth-child(3){animation-delay:1.07s;border-color:rgba(71,184,255,0.13)}
+    .cel-ring:nth-child(4){animation-delay:2.14s;border-color:rgba(71,184,255,0.07)}
+    @keyframes celRing{0%{transform:scale(0.5);opacity:1}100%{transform:scale(7);opacity:0}}
+    .cel-content{display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;z-index:5;text-align:center;padding:0 28px}
+    .cel-drop{font-size:80px;line-height:1;margin-bottom:4px;animation:celDropIn 0.65s cubic-bezier(0.34,1.56,0.64,1) both;filter:drop-shadow(0 0 30px rgba(71,184,255,0.7))}
+    @keyframes celDropIn{from{transform:scale(0.15) translateY(-28px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+    .cel-main{font-family:'Syne',sans-serif;font-size:70px;font-weight:800;color:#fff;letter-spacing:-4px;line-height:1;text-shadow:0 0 55px rgba(71,184,255,0.45),0 2px 18px rgba(0,0,0,0.5);animation:celUp 0.5s 0.12s cubic-bezier(0.34,1.56,0.64,1) both}
+    .cel-sub{font-family:'DM Mono',monospace;font-size:12px;color:rgba(71,184,255,0.82);letter-spacing:4px;text-transform:uppercase;animation:celUp 0.5s 0.28s both}
+    .cel-streak{font-family:'DM Mono',monospace;font-size:11px;color:rgba(255,255,255,0.36);letter-spacing:1px;margin-top:2px;animation:celUp 0.5s 0.44s both}
+    .cel-dismiss{font-family:'DM Mono',monospace;font-size:10px;color:rgba(255,255,255,0.17);letter-spacing:2.5px;text-transform:uppercase;margin-top:40px;animation:celUp 0.5s 0.85s both}
+    @keyframes celUp{from{transform:translateY(24px);opacity:0}to{transform:translateY(0);opacity:1}}
+    @keyframes particleFall{0%{transform:translateY(0) rotate(0deg) scale(1);opacity:1}75%{opacity:0.7}100%{transform:translateY(112vh) rotate(var(--rot,400deg)) scale(0.3);opacity:0}}
   </style>
 </head>
 <body>
-<div class="app">
 
+<div class="cel-overlay" id="celOverlay" onclick="dismissCelebration()">
+  <div class="cel-glow"></div>
+  <div class="cel-ring"></div>
+  <div class="cel-ring"></div>
+  <div class="cel-ring"></div>
+  <div class="cel-content">
+    <div class="cel-drop">💧</div>
+    <div class="cel-main">HYDRATED</div>
+    <div class="cel-sub">goal complete</div>
+    <div class="cel-streak" id="celStreakText"></div>
+    <div class="cel-dismiss">tap to close</div>
+  </div>
+  <audio id="celAudio" preload="auto">
+    <source src="asaDiVaarClip.m4a" type="audio/mp4">
+  </audio>
+</div>
+
+<div class="app">
   <div class="header">
     <div class="header-left">
       <h1>Track.</h1>
@@ -492,59 +206,66 @@
 
   <div class="scroll-area">
 
-    <!-- Metrics -->
-    <div class="metric-card" style="--accent-color: #e8ff47">
-      <div class="metric-top">
-        <span class="metric-name">Calories</span>
-        <span class="metric-emoji">🔥</span>
-      </div>
+    <div class="metric-card" style="--accent-color:#e8ff47">
+      <div class="metric-top"><span class="metric-name">Calories</span><span class="metric-emoji">🔥</span></div>
       <div class="metric-values">
-        <span class="metric-current" id="calCurrent">0</span>
-        <span class="metric-sep">/</span>
-        <span class="metric-goal" id="calGoal">3200</span>
-        <span class="metric-unit">kcal</span>
+        <span class="metric-current" id="calCurrent">0</span><span class="metric-sep">/</span>
+        <span class="metric-goal" id="calGoal">3200</span><span class="metric-unit">kcal</span>
       </div>
-      <div class="progress-track">
-        <div class="progress-fill" id="calBar" style="width:0%"></div>
-      </div>
+      <div class="progress-track"><div class="progress-fill" id="calBar" style="width:0%"></div></div>
       <div class="progress-pct" id="calPct">0%</div>
     </div>
 
-    <div class="metric-card" style="--accent-color: #47ffc8">
-      <div class="metric-top">
-        <span class="metric-name">Protein</span>
-        <span class="metric-emoji">💪</span>
-      </div>
+    <div class="metric-card" style="--accent-color:#47ffc8">
+      <div class="metric-top"><span class="metric-name">Protein</span><span class="metric-emoji">💪</span></div>
       <div class="metric-values">
-        <span class="metric-current" id="protCurrent">0</span>
-        <span class="metric-sep">/</span>
-        <span class="metric-goal" id="protGoal">190</span>
-        <span class="metric-unit">g</span>
+        <span class="metric-current" id="protCurrent">0</span><span class="metric-sep">/</span>
+        <span class="metric-goal" id="protGoal">190</span><span class="metric-unit">g</span>
       </div>
-      <div class="progress-track">
-        <div class="progress-fill" id="protBar" style="width:0%"></div>
-      </div>
+      <div class="progress-track"><div class="progress-fill" id="protBar" style="width:0%"></div></div>
       <div class="progress-pct" id="protPct">0%</div>
     </div>
 
-    <div class="metric-card" style="--accent-color: #47b8ff">
-      <div class="metric-top">
-        <span class="metric-name">Water</span>
-        <span class="metric-emoji">💧</span>
+    <!-- WATER -->
+    <div class="water-section">
+      <div class="water-top-row">
+        <div>
+          <div class="water-lbl">Hydration</div>
+          <div class="water-streak-title" id="wStreakTitle">Getting started</div>
+        </div>
+        <div class="water-streak-pill" id="wPill">
+          <span class="wsp-num" id="wStreakNum">0</span>
+          <span class="wsp-lbl">day<br>streak</span>
+        </div>
       </div>
-      <div class="metric-values">
-        <span class="metric-current" id="waterCurrent">0</span>
-        <span class="metric-sep">/</span>
-        <span class="metric-goal" id="waterGoal">110</span>
-        <span class="metric-unit">oz</span>
+      <div class="water-yesterday" id="wYesterday"></div>
+
+      <div class="cup-outer">
+        <div class="water-cup" id="waterCup">
+          <div class="cup-shine"></div>
+          <div class="cup-tick" style="bottom:25%"></div>
+          <div class="cup-tick" style="bottom:50%"></div>
+          <div class="cup-tick" style="bottom:75%"></div>
+          <div class="water-fill" id="waterFill"></div>
+          <div class="cup-oz">
+            <span class="cup-oz-num" id="cupNum">0</span>
+            <span class="cup-oz-unit">oz</span>
+          </div>
+        </div>
+        <div class="cup-sub" id="cupSub">goal: 110 oz</div>
       </div>
-      <div class="progress-track">
-        <div class="progress-fill" id="waterBar" style="width:0%; background:#47b8ff"></div>
+
+      <div class="water-quick">
+        <button class="wq-btn" onclick="addWater(8)">+8 oz</button>
+        <button class="wq-btn" onclick="addWater(16)">+16 oz</button>
+        <button class="wq-btn" onclick="addWater(32)">+32 oz</button>
       </div>
-      <div class="progress-pct" id="waterPct">0%</div>
+      <div class="water-custom">
+        <input class="water-custom-input" id="wCustom" type="number" placeholder="custom oz" />
+        <button class="water-custom-btn" onclick="addWaterCustom()">Add</button>
+      </div>
     </div>
 
-    <!-- Input block — right below water -->
     <div class="input-block">
       <div class="manual-area">
         <input class="manual-input" id="manualInput" placeholder="500 cal, 40g protein" />
@@ -557,11 +278,8 @@
       <div class="voice-status" id="voiceStatus"></div>
     </div>
 
-    <!-- Log — below input -->
     <div class="section-label">Today's Log</div>
-    <div class="log-list" id="logList">
-      <div class="empty-log" id="emptyLog">no entries yet</div>
-    </div>
+    <div class="log-list" id="logList"><div class="empty-log">no entries yet</div></div>
 
   </div>
 </div>
@@ -571,26 +289,24 @@
 <div class="modal-overlay" id="modalOverlay" onclick="closeSettingsOutside(event)">
   <div class="modal">
     <div class="modal-title">Settings</div>
-
     <div class="modal-section">
       <div class="modal-label">Daily Goals</div>
       <div class="goal-row">
         <span class="goal-label-text">Calories</span>
         <input class="goal-input" id="settingCal" type="number" placeholder="3200" />
-        <span style="font-family:DM Mono,monospace;font-size:12px;color:var(--muted)">kcal</span>
+        <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--muted)">kcal</span>
       </div>
       <div class="goal-row">
         <span class="goal-label-text">Protein</span>
         <input class="goal-input" id="settingProt" type="number" placeholder="190" />
-        <span style="font-family:DM Mono,monospace;font-size:12px;color:var(--muted)">g</span>
+        <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--muted)">g</span>
       </div>
       <div class="goal-row">
         <span class="goal-label-text">Water</span>
         <input class="goal-input" id="settingWater" type="number" placeholder="110" />
-        <span style="font-family:DM Mono,monospace;font-size:12px;color:var(--muted)">oz</span>
+        <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--muted)">oz</span>
       </div>
     </div>
-
     <button class="modal-btn modal-btn-primary" onclick="saveSettings()">Save Goals</button>
     <button class="modal-btn modal-btn-danger" onclick="resetDay()">Reset Today</button>
     <button class="modal-btn" style="background:var(--bg3);border:1px solid var(--border);color:var(--muted)" onclick="closeSettings()">Cancel</button>
@@ -598,225 +314,292 @@
 </div>
 
 <script>
-  let state = {
-    goals: { cal: 3200, prot: 190, water: 110 },
-    totals: { cal: 0, prot: 0, water: 0 },
-    log: [],
-    lastReset: new Date().toISOString()
-  };
+var state = {
+  goals:{cal:3200,prot:190,water:110},
+  totals:{cal:0,prot:0,water:0},
+  log:[],
+  lastReset:new Date().toISOString(),
+  waterStreak:0,
+  waterYesterday:null,
+  waterYesterdayGoal:null,
+  halfwaySoundPlayed:false,
+  celebrationShownToday:false
+};
 
-  function loadState() {
-    const saved = localStorage.getItem('trackState');
-    if (saved) {
-      state = JSON.parse(saved);
-      const now = new Date();
-      const resetHour = 2;
-      const todayReset = new Date(now);
-      if (now.getHours() < resetHour) todayReset.setDate(todayReset.getDate() - 1);
-      todayReset.setHours(resetHour, 0, 0, 0);
-      const lastReset = new Date(state.lastReset);
-      if (lastReset < todayReset) {
-        state.totals = { cal: 0, prot: 0, water: 0 };
-        state.log = [];
-        state.lastReset = new Date().toISOString();
-        saveState();
-      }
-    }
-  }
-
-  function saveState() {
-    localStorage.setItem('trackState', JSON.stringify(state));
-  }
-
-  function render() {
-    document.getElementById('dateLabel').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
-
-    document.getElementById('calCurrent').textContent = state.totals.cal;
-    document.getElementById('calGoal').textContent = state.goals.cal;
-    const calPct = Math.min(100, Math.round((state.totals.cal / state.goals.cal) * 100));
-    document.getElementById('calBar').style.width = calPct + '%';
-    document.getElementById('calPct').textContent = calPct + '%';
-
-    document.getElementById('protCurrent').textContent = state.totals.prot;
-    document.getElementById('protGoal').textContent = state.goals.prot;
-    const protPct = Math.min(100, Math.round((state.totals.prot / state.goals.prot) * 100));
-    document.getElementById('protBar').style.width = protPct + '%';
-    document.getElementById('protPct').textContent = protPct + '%';
-
-    document.getElementById('waterCurrent').textContent = state.totals.water;
-    document.getElementById('waterGoal').textContent = state.goals.water;
-    const waterPct = Math.min(100, Math.round((state.totals.water / state.goals.water) * 100));
-    document.getElementById('waterBar').style.width = waterPct + '%';
-    document.getElementById('waterPct').textContent = waterPct + '%';
-
-    const logList = document.getElementById('logList');
-    if (state.log.length === 0) {
-      logList.innerHTML = '<div class="empty-log" id="emptyLog">no entries yet</div>';
-    } else {
-      logList.innerHTML = state.log.slice().reverse().map((item, i) => `
-        <div class="log-item">
-          <div>
-            <div class="log-time">${item.time}</div>
-            <div class="log-desc">${item.desc}</div>
-          </div>
-          <div class="log-right">
-            <div class="log-vals">
-              ${item.cal ? `<div class="log-cal">${item.cal} kcal</div>` : ''}
-              ${item.prot ? `<div class="log-prot">${item.prot}g protein</div>` : ''}
-              ${item.water ? `<div class="log-prot" style="color:#47b8ff">${item.water} oz</div>` : ''}
-            </div>
-            <button class="log-delete" onclick="deleteEntry(${state.log.length - 1 - i})">✕</button>
-          </div>
-        </div>
-      `).join('');
-    }
-  }
-
-  function addEntry(cal, prot, water, desc) {
-    const now = new Date();
-    const time = now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-    state.totals.cal += cal || 0;
-    state.totals.prot += prot || 0;
-    state.totals.water += water || 0;
-    state.log.push({ cal, prot, water, desc, time });
+function loadState() {
+  var saved = localStorage.getItem('trackState');
+  if (!saved) return;
+  try {
+    var p = JSON.parse(saved);
+    state = Object.assign({waterStreak:0,waterYesterday:null,waterYesterdayGoal:null,halfwaySoundPlayed:false,celebrationShownToday:false}, p);
+  } catch(e) { return; }
+  var now = new Date(), cutoff = new Date(now);
+  if (now.getHours() < 2) cutoff.setDate(cutoff.getDate()-1);
+  cutoff.setHours(2,0,0,0);
+  if (new Date(state.lastReset) < cutoff) {
+    state.waterYesterday     = state.totals.water;
+    state.waterYesterdayGoal = state.goals.water;
+    state.waterStreak = (state.totals.water >= state.goals.water) ? (state.waterStreak||0)+1 : 0;
+    state.totals = {cal:0,prot:0,water:0};
+    state.log = [];
+    state.halfwaySoundPlayed = false;
+    state.celebrationShownToday = false;
+    state.lastReset = new Date().toISOString();
     saveState();
-    render();
-    showToast(`Added ${cal ? cal + ' cal' : ''}${prot ? ' · ' + prot + 'g protein' : ''}${water ? ' · ' + water + ' oz water' : ''}`);
+  }
+}
+function saveState() { localStorage.setItem('trackState', JSON.stringify(state)); }
+
+function render(animateWater) {
+  document.getElementById('dateLabel').textContent = new Date().toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
+  document.getElementById('calCurrent').textContent = state.totals.cal;
+  document.getElementById('calGoal').textContent = state.goals.cal;
+  var cp = Math.min(100,Math.round(state.totals.cal/state.goals.cal*100));
+  document.getElementById('calBar').style.width = cp+'%';
+  document.getElementById('calPct').textContent = cp+'%';
+  document.getElementById('protCurrent').textContent = state.totals.prot;
+  document.getElementById('protGoal').textContent = state.goals.prot;
+  var pp = Math.min(100,Math.round(state.totals.prot/state.goals.prot*100));
+  document.getElementById('protBar').style.width = pp+'%';
+  document.getElementById('protPct').textContent = pp+'%';
+  var ll = document.getElementById('logList');
+  if (!state.log.length) {
+    ll.innerHTML = '<div class="empty-log">no entries yet</div>';
+  } else {
+    ll.innerHTML = state.log.slice().reverse().map(function(item,i) {
+      var idx = state.log.length-1-i;
+      return '<div class="log-item"><div><div class="log-time">'+item.time+'</div><div class="log-desc">'+item.desc+'</div></div>'+
+        '<div class="log-right"><div class="log-vals">'+
+        (item.cal  ? '<div class="log-cal">'+item.cal+' kcal</div>' : '')+
+        (item.prot ? '<div class="log-prot">'+item.prot+'g protein</div>' : '')+
+        (item.water? '<div class="log-prot" style="color:#47b8ff">'+item.water+' oz</div>' : '')+
+        '</div><button class="log-delete" onclick="deleteEntry('+idx+')">✕</button></div></div>';
+    }).join('');
+  }
+  renderWater(animateWater !== false);
+}
+
+function renderWater(animate) {
+  var cur = state.totals.water, goal = state.goals.water;
+  var pct = Math.min(100, cur/goal*100);
+  var fill = document.getElementById('waterFill');
+  if (!animate) {
+    fill.style.transition = 'none';
+    setTimeout(function(){ fill.style.transition = ''; }, 90);
+  }
+  fill.style.height = pct+'%';
+  document.getElementById('cupNum').textContent = cur;
+  document.getElementById('cupSub').textContent = 'goal: '+goal+' oz';
+  var numEl = document.querySelector('.cup-oz-num'), unitEl = document.querySelector('.cup-oz-unit');
+  if (pct > 55) {
+    numEl.style.color = '#ffffff'; numEl.style.textShadow = '0 1px 10px rgba(0,0,0,0.4)'; unitEl.style.color = 'rgba(255,255,255,0.6)';
+  } else { numEl.style.color = numEl.style.textShadow = unitEl.style.color = ''; }
+  var s = state.waterStreak||0;
+  document.getElementById('wStreakNum').textContent = s;
+  var title = 'Getting started';
+  if      (s>=60) title = 'Unbreakable 🌊';
+  else if (s>=30) title = 'Hydration king';
+  else if (s>=14) title = 'Locked in 💧';
+  else if (s>= 7) title = 'Consistent';
+  document.getElementById('wStreakTitle').textContent = title;
+  var cup = document.getElementById('waterCup');
+  cup.className = 'water-cup';
+  if      (s>=60) cup.classList.add('m4');
+  else if (s>=30) cup.classList.add('m3');
+  else if (s>=14) cup.classList.add('m2');
+  else if (s>= 7) cup.classList.add('m1');
+  var pill = document.getElementById('wPill'), numSpan = document.querySelector('.wsp-num');
+  var titleEl = document.getElementById('wStreakTitle');
+  if (s>=30) {
+    pill.style.background='rgba(200,160,60,0.1)'; pill.style.borderColor='rgba(200,160,60,0.3)';
+    numSpan.style.color='#c8a03c'; titleEl.style.color='#c8a03c';
+  } else { pill.style.background=pill.style.borderColor=numSpan.style.color=titleEl.style.color=''; }
+  var yd = document.getElementById('wYesterday');
+  if (state.waterYesterday!==null && state.waterYesterday!==undefined) {
+    var ydG = state.waterYesterdayGoal||goal, met = state.waterYesterday>=ydG;
+    yd.textContent = 'yesterday — '+state.waterYesterday+' / '+ydG+' oz'+(met ? '  ✓' : '');
+    yd.style.color = met ? 'rgba(71,184,255,0.65)' : '';
+  } else { yd.textContent=''; }
+}
+
+// Audio plays directly in tap handlers to satisfy iOS user-gesture requirement
+
+function addWater(oz) {
+  // Haptic feedback (Android; iOS PWAs don't expose this API)
+  if (navigator.vibrate) navigator.vibrate(30);
+
+  var prev = state.totals.water, goal = state.goals.water;
+  state.totals.water += oz;
+  state.log.push({cal:0,prot:0,water:oz,desc:oz+' oz water',time:new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})});
+  saveState(); render(true);
+
+  var pp = prev/goal, cp = state.totals.water/goal;
+
+  // Halfway sound
+  if (pp < 0.5 && cp >= 0.5 && !state.halfwaySoundPlayed) {
+    state.halfwaySoundPlayed = true; saveState();
+    setTimeout(playHalfwaySound, 250);
+    showToast('💧 Halfway — '+Math.round(goal*0.5)+' oz to go!');
   }
 
-  function deleteEntry(index) {
-    const item = state.log[index];
-    state.totals.cal -= item.cal || 0;
-    state.totals.prot -= item.prot || 0;
-    state.totals.water -= item.water || 0;
-    state.log.splice(index, 1);
-    saveState();
-    render();
+  // Goal reached — play audio HERE inside the user gesture, then show UI
+  if (pp < 1 && cp >= 1 && !state.celebrationShownToday) {
+    state.celebrationShownToday = true; saveState();
+    // Audio MUST be triggered synchronously within the tap handler on iOS
+    var a = document.getElementById('celAudio');
+    if (a) { a.currentTime = 0; a.play().catch(function(){}); }
+    setTimeout(showCelebrationUI, 680);
   }
+}
 
-  function parseInput(text) {
-    text = text.toLowerCase().trim();
-    let cal = 0, prot = 0, water = 0;
+function addWaterCustom() {
+  var v = parseInt(document.getElementById('wCustom').value);
+  if (!v||v<=0||v>300) { showToast('Enter a valid amount'); return; }
+  if (navigator.vibrate) navigator.vibrate(30);
+  addWater(v); document.getElementById('wCustom').value='';
+}
 
-    const calMatch = text.match(/(\d+)\s*(cal(?:ories)?|kcal)/i);
-    if (calMatch) cal = parseInt(calMatch[1]);
-
-    const protMatch = text.match(/(\d+)\s*g(?:rams?)?\s*(?:of\s*)?protein/i) || text.match(/(\d+)\s*protein/i);
-    if (protMatch) prot = parseInt(protMatch[1]);
-
-    const waterMatch = text.match(/(\d+)\s*(?:oz|ounces?)/i);
-    if (waterMatch) {
-      water = parseInt(waterMatch[1]);
-    } else if (text.includes('water')) {
-      water = 8;
-    }
-
-    if (cal || prot || water) {
-      addEntry(cal, prot, water, text.length > 40 ? text.slice(0, 40) + '...' : text);
-      return true;
-    }
-    return false;
+function checkWaterMilestones(prev, cur, goal) {
+  var pp = prev/goal, cp = cur/goal;
+  if (pp<0.5 && cp>=0.5 && !state.halfwaySoundPlayed) {
+    state.halfwaySoundPlayed=true; saveState();
+    setTimeout(playHalfwaySound, 250);
+    showToast('💧 Halfway — '+Math.round(goal*0.5)+' oz to go!');
   }
-
-  function parseManual() {
-    const input = document.getElementById('manualInput');
-    const val = input.value.trim();
-    if (!val) return;
-    if (parseInput(val)) {
-      input.value = '';
-    } else {
-      showToast('Try: "500 cal, 40g protein"');
-    }
+  if (pp<1 && cp>=1 && !state.celebrationShownToday) {
+    state.celebrationShownToday=true; saveState();
+    setTimeout(showCelebration, 650);
   }
+}
 
-  document.getElementById('manualInput').addEventListener('keydown', e => {
-    if (e.key === 'Enter') parseManual();
-  });
+function playHalfwaySound() {
+  try {
+    var ctx = new (window.AudioContext||window.webkitAudioContext)();
+    var len = Math.floor(ctx.sampleRate*0.3);
+    var buf = ctx.createBuffer(1,len,ctx.sampleRate), d = buf.getChannelData(0);
+    for (var i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.exp(-i/(ctx.sampleRate*0.07));
+    var src=ctx.createBufferSource(); src.buffer=buf;
+    var bpf=ctx.createBiquadFilter(); bpf.type='bandpass'; bpf.frequency.value=1400; bpf.Q.value=0.7;
+    var ng=ctx.createGain(); ng.gain.setValueAtTime(0.2,ctx.currentTime); ng.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.3);
+    src.connect(bpf); bpf.connect(ng); ng.connect(ctx.destination);
+    src.start(); src.stop(ctx.currentTime+0.3);
+    [[494,0.1],[587,0.24]].forEach(function(pair){
+      var o=ctx.createOscillator(),g=ctx.createGain();
+      o.connect(g); g.connect(ctx.destination); o.type='sine'; o.frequency.value=pair[0];
+      var t=ctx.currentTime+pair[1];
+      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.12,t+0.02); g.gain.exponentialRampToValueAtTime(0.001,t+0.52);
+      o.start(t); o.stop(t+0.52);
+    });
+  } catch(e){}
+}
 
-  let recognition = null;
-  let isListening = false;
+function showCelebrationUI() {
+  var s = state.waterStreak||0;
+  document.getElementById('celStreakText').textContent = s>0 ? s+'-day streak 🔥' : 'first one down — keep going';
+  document.getElementById('celOverlay').classList.add('active');
+  launchParticles();
+  setTimeout(dismissCelebration, 9500);
+}
 
-  function toggleVoice() {
-    if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
-      showToast('Voice not supported — use manual input');
-      return;
-    }
-    if (isListening) { stopListening(); } else { startListening(); }
+// Used when water is added via text/voice input (not a direct tap, so audio plays here)
+function showCelebration() {
+  var a = document.getElementById('celAudio');
+  if (a) { a.currentTime=0; a.play().catch(function(){}); }
+  showCelebrationUI();
+}
+
+function checkWaterMilestones(prev, cur, goal) {
+  var pp=prev/goal, cp=cur/goal;
+  if (pp<0.5 && cp>=0.5 && !state.halfwaySoundPlayed) {
+    state.halfwaySoundPlayed=true; saveState();
+    setTimeout(playHalfwaySound, 250);
+    showToast('💧 Halfway — '+Math.round(goal*0.5)+' oz to go!');
   }
-
-  function startListening() {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    recognition = new SpeechRecognition();
-    recognition.continuous = false;
-    recognition.interimResults = false;
-    recognition.lang = 'en-US';
-
-    recognition.onstart = () => {
-      isListening = true;
-      document.getElementById('voiceBtn').classList.add('listening');
-      document.getElementById('voiceBtnText').textContent = 'Listening...';
-      document.getElementById('voiceStatus').textContent = 'Say: "500 calories, 40g protein"';
-    };
-
-    recognition.onresult = (e) => {
-      const transcript = e.results[0][0].transcript;
-      document.getElementById('voiceStatus').textContent = '"' + transcript + '"';
-      if (!parseInput(transcript)) showToast('Couldn\'t parse — try manual input');
-    };
-
-    recognition.onerror = () => { showToast('Voice error — try again'); stopListening(); };
-    recognition.onend = () => stopListening();
-    recognition.start();
+  if (pp<1 && cp>=1 && !state.celebrationShownToday) {
+    state.celebrationShownToday=true; saveState();
+    setTimeout(showCelebration, 650);
   }
-
-  function stopListening() {
-    isListening = false;
-    if (recognition) recognition.stop();
-    document.getElementById('voiceBtn').classList.remove('listening');
-    document.getElementById('voiceBtnText').textContent = 'Hold to Speak';
-    setTimeout(() => { document.getElementById('voiceStatus').textContent = ''; }, 2000);
+}
+function dismissCelebration() {
+  document.getElementById('celOverlay').classList.remove('active');
+  var a=document.getElementById('celAudio'); if(a){a.pause();a.currentTime=0;}
+}
+function launchParticles() {
+  var colors=['#47b8ff','#ffffff','#e8ff47','#47ffc8','#a8d8ff','#c8f0ff'];
+  for (var i=0;i<38;i++) {
+    (function(idx){
+      setTimeout(function(){
+        var p=document.createElement('div');
+        var sz=5+Math.random()*7, dur=1.9+Math.random()*2.3, rot=Math.floor(Math.random()*720);
+        p.style.cssText='position:fixed;pointer-events:none;z-index:10000;'+
+          'width:'+sz+'px;height:'+sz+'px;border-radius:'+(Math.random()>0.55?'2px':'50%')+';'+
+          'background:'+colors[idx%colors.length]+';left:'+(3+Math.random()*94)+'vw;top:-12px;'+
+          '--rot:'+rot+'deg;animation:particleFall '+dur+'s ease-in '+(idx*0.065)+'s forwards;';
+        document.body.appendChild(p);
+        setTimeout(function(){p.remove();},(dur+idx*0.065+0.6)*1000);
+      },0);
+    })(i);
   }
+}
 
-  function openSettings() {
-    document.getElementById('settingCal').value = state.goals.cal;
-    document.getElementById('settingProt').value = state.goals.prot;
-    document.getElementById('settingWater').value = state.goals.water;
-    document.getElementById('modalOverlay').classList.add('open');
-  }
+function addEntry(cal,prot,water,desc) {
+  var prevW=state.totals.water;
+  state.totals.cal+=(cal||0); state.totals.prot+=(prot||0); state.totals.water+=(water||0);
+  state.log.push({cal:cal,prot:prot,water:water,desc:desc,time:new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})});
+  saveState(); render(true);
+  showToast('Added'+(cal?' '+cal+' cal':'')+(prot?' · '+prot+'g protein':'')+(water?' · '+water+' oz':''));
+  if (water) checkWaterMilestones(prevW,state.totals.water,state.goals.water);
+}
+function deleteEntry(idx) {
+  var item=state.log[idx];
+  state.totals.cal  =Math.max(0,state.totals.cal  -(item.cal  ||0));
+  state.totals.prot =Math.max(0,state.totals.prot -(item.prot ||0));
+  state.totals.water=Math.max(0,state.totals.water-(item.water||0));
+  state.log.splice(idx,1); saveState(); render(true);
+}
 
-  function closeSettings() { document.getElementById('modalOverlay').classList.remove('open'); }
-  function closeSettingsOutside(e) { if (e.target === document.getElementById('modalOverlay')) closeSettings(); }
+function parseInput(text) {
+  var lower=text.toLowerCase().trim(), cal=0,prot=0,water=0, m;
+  m=lower.match(/(\d+)\s*(cal(?:ories)?|kcal)/i); if(m) cal=parseInt(m[1]);
+  m=lower.match(/(\d+)\s*g(?:rams?)?\s*(?:of\s*)?protein/i)||lower.match(/(\d+)\s*protein/i); if(m) prot=parseInt(m[1]);
+  m=lower.match(/(\d+)\s*(?:oz|ounces?)/i);
+  if(m) water=parseInt(m[1]); else if(lower.includes('water')) water=8;
+  if(cal||prot||water){addEntry(cal,prot,water,text.length>40?text.slice(0,40)+'...':text);return true;}
+  return false;
+}
+function parseManual(){var inp=document.getElementById('manualInput'),v=inp.value.trim();if(!v)return;if(parseInput(v))inp.value='';else showToast('Try: "500 cal, 40g protein"');}
+document.getElementById('manualInput').addEventListener('keydown',function(e){if(e.key==='Enter')parseManual();});
 
-  function saveSettings() {
-    state.goals.cal   = parseInt(document.getElementById('settingCal').value)   || 3200;
-    state.goals.prot  = parseInt(document.getElementById('settingProt').value)  || 190;
-    state.goals.water = parseInt(document.getElementById('settingWater').value) || 110;
-    saveState(); render(); closeSettings(); showToast('Goals saved');
-  }
+var recognition=null,isListening=false;
+function toggleVoice(){if(!('webkitSpeechRecognition' in window)&&!('SpeechRecognition' in window)){showToast('Voice not supported');return;}isListening?stopListening():startListening();}
+function startListening(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;recognition=new SR();recognition.continuous=false;recognition.interimResults=false;recognition.lang='en-US';recognition.onstart=function(){isListening=true;document.getElementById('voiceBtn').classList.add('listening');document.getElementById('voiceBtnText').textContent='Listening...';document.getElementById('voiceStatus').textContent='Say: "500 calories, 40g protein"';};recognition.onresult=function(e){var t=e.results[0][0].transcript;document.getElementById('voiceStatus').textContent='"'+t+'"';if(!parseInput(t))showToast('Couldn\'t parse — try manual');};recognition.onerror=function(){showToast('Voice error');stopListening();};recognition.onend=stopListening;recognition.start();}
+function stopListening(){isListening=false;if(recognition)recognition.stop();document.getElementById('voiceBtn').classList.remove('listening');document.getElementById('voiceBtnText').textContent='Hold to Speak';setTimeout(function(){document.getElementById('voiceStatus').textContent='';},2000);}
 
-  function resetDay() {
-    if (confirm('Reset today\'s entries?')) {
-      state.totals = { cal: 0, prot: 0, water: 0 };
-      state.log = [];
-      saveState(); render(); closeSettings(); showToast('Day reset');
-    }
-  }
+function openSettings(){document.getElementById('settingCal').value=state.goals.cal;document.getElementById('settingProt').value=state.goals.prot;document.getElementById('settingWater').value=state.goals.water;document.getElementById('modalOverlay').classList.add('open');}
+function closeSettings(){document.getElementById('modalOverlay').classList.remove('open');}
+function closeSettingsOutside(e){if(e.target===document.getElementById('modalOverlay'))closeSettings();}
+function saveSettings(){state.goals.cal=parseInt(document.getElementById('settingCal').value)||3200;state.goals.prot=parseInt(document.getElementById('settingProt').value)||190;state.goals.water=parseInt(document.getElementById('settingWater').value)||110;saveState();render(false);closeSettings();showToast('Goals saved');}
+function resetDay(){if(!confirm('Reset today\'s entries?'))return;state.totals={cal:0,prot:0,water:0};state.log=[];state.halfwaySoundPlayed=false;state.celebrationShownToday=false;saveState();render(false);closeSettings();showToast('Day reset');}
 
-  let toastTimer;
-  function showToast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg; t.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
-  }
+function scheduleWaterNotifications(){
+  if(!('Notification' in window)||Notification.permission!=='granted')return;
+  var now=new Date(),goal=state.goals.water;
+  [{h:10,msg:function(r){return r+' oz to go — start hydrating 💧';}},{h:14,msg:function(r){return r+' oz left — keep it up 💧';}},{h:18,msg:function(r){return r+' oz left — finish strong tonight 💧';}}]
+  .forEach(function(t){var target=new Date(now);target.setHours(t.h,0,0,0);if(target<=now)return;setTimeout(function(){var rem=Math.max(0,goal-state.totals.water);if(rem<=0)return;new Notification('Track. 💧',{body:t.msg(rem)});},target-now);});
+}
 
-  function applyTheme() {
-    const hour = new Date().getHours();
-    document.body.classList.toggle('light-mode', hour >= 7 && hour < 19);
-  }
+var toastTimer;
+function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show');},2600);}
 
-  loadState(); render(); applyTheme();
-  setInterval(applyTheme, 60000);
+function applyTheme(){var h=new Date().getHours();document.body.classList.toggle('light-mode',h>=7&&h<19);}
+
+loadState(); applyTheme(); render(false); setInterval(applyTheme,60000);
+
+if('Notification' in window){
+  if(Notification.permission==='default'){setTimeout(function(){Notification.requestPermission().then(function(p){if(p==='granted')scheduleWaterNotifications();});},2500);}
+  else if(Notification.permission==='granted'){scheduleWaterNotifications();}
+}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/caltrack/sw.js');}
 </script>
 </body>
 </html>
