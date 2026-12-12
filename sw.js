@@ -1,5 +1,5 @@
 // Bump this name whenever files change so phones pick up the new version.
-const CACHE = 'track-v2';
+const CACHE = 'track-v3';
 const ASSETS = [
   '/caltrack/',
   '/caltrack/index.html',

@@ -20,8 +20,8 @@
       --text:#111114; --muted:#8a8a8e; --soft:#c7c7cc;
       --cal:#ff6b35; --cal-soft:rgba(255,107,53,0.14);
       --prot:#22b573; --prot-soft:rgba(34,181,115,0.14);
-      --water:#2f8fff; --water-soft:rgba(47,143,255,0.12);
-      --gold:#d99a1e; --red:#ff3b30;
+      --water:#2f8fff; --water-soft:rgba(47,143,255,0.13);
+      --gold:#d99a1e; --gold-soft:rgba(217,154,30,0.15); --red:#ff3b30;
       --btn:#111114; --btn-text:#ffffff;
       --shadow:0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.05);
       --r:22px;
@@ -33,17 +33,17 @@
       :root {
         --bg:#000000; --card:#1c1c1e; --card2:#2c2c2e; --line:rgba(84,84,88,0.45);
         --text:#f5f5f7; --muted:#8e8e93; --soft:#48484a;
-        --cal:#ff7d4d; --cal-soft:rgba(255,125,77,0.18);
-        --prot:#32d583; --prot-soft:rgba(50,213,131,0.18);
-        --water:#4aa3ff; --water-soft:rgba(74,163,255,0.16);
-        --gold:#f2b84b;
+        --cal:#ff7d4d; --cal-soft:rgba(255,125,77,0.2);
+        --prot:#32d583; --prot-soft:rgba(50,213,131,0.2);
+        --water:#4aa3ff; --water-soft:rgba(74,163,255,0.2);
+        --gold:#f2b84b; --gold-soft:rgba(242,184,75,0.16);
         --btn:#f5f5f7; --btn-text:#000000;
         --shadow:none;
       }
     }
     html, body { background:var(--bg); color:var(--text); font-family:var(--font); -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent; }
     body { min-height:100dvh; overflow-x:hidden; }
-    button { font:inherit; color:inherit; background:none; border:none; cursor:pointer; touch-action:manipulation; }
+    button { font:inherit; color:inherit; background:none; border:none; cursor:pointer; touch-action:manipulation; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
     input { font:inherit; color:inherit; }
     .num { font-variant-numeric:tabular-nums; }
 
@@ -60,24 +60,30 @@
 
     .card { background:var(--card); border-radius:var(--r); box-shadow:var(--shadow); }
 
-    /* HERO: calories + protein */
-    .hero { padding:20px 16px 18px; display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-    .metric { display:flex; flex-direction:column; align-items:center; text-align:center; cursor:pointer; }
-    .ring { position:relative; width:min(140px, 36vw); aspect-ratio:1; }
+    /* RINGS: calories, protein, water — all equal */
+    .rings { padding:18px 10px 14px; }
+    .ring-row { display:grid; grid-template-columns:repeat(3, 1fr); gap:4px; }
+    .metric { display:flex; flex-direction:column; align-items:center; text-align:center; cursor:pointer; min-width:0; }
+    .ring { position:relative; width:min(104px, 27vw); aspect-ratio:1; }
     .ring svg { width:100%; height:100%; transform:rotate(-90deg); overflow:visible; }
     .ring circle { fill:none; stroke-width:11; stroke-linecap:round; }
-    .ring .bg-cal { stroke:var(--cal-soft); }
-    .ring .bg-prot { stroke:var(--prot-soft); }
     .ring .fg { transition:stroke-dashoffset .8s cubic-bezier(.22,1,.36,1); }
-    .ring .fg-cal { stroke:var(--cal); }
-    .ring .fg-prot { stroke:var(--prot); }
     .ring-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
-    .ring-num { font-family:var(--font-round); font-size:clamp(24px, 7.4vw, 30px); font-weight:800; letter-spacing:-0.03em; line-height:1; }
-    .ring-of { font-size:12px; color:var(--muted); margin-top:3px; font-weight:500; }
-    .metric-label { margin-top:12px; font-size:13px; font-weight:700; display:flex; align-items:center; gap:6px; }
-    .dot { width:8px; height:8px; border-radius:50%; }
-    .metric-left { font-size:13px; color:var(--muted); margin-top:2px; font-weight:500; }
-    .metric-left.done { color:var(--prot); font-weight:600; }
+    .ring-num { font-family:var(--font-round); font-size:clamp(19px, 5.6vw, 23px); font-weight:800; letter-spacing:-0.03em; line-height:1; }
+    .ring-of { font-size:11px; color:var(--muted); margin-top:3px; font-weight:500; }
+    .metric-label { margin-top:10px; font-size:13px; font-weight:700; display:flex; align-items:center; gap:5px; }
+    .dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+    .metric-left { font-size:12px; color:var(--muted); margin-top:2px; font-weight:500; white-space:nowrap; }
+    .metric-left.done { font-weight:700; }
+    .m-cal .metric-left.done { color:var(--cal); } .m-prot .metric-left.done { color:var(--prot); } .m-water .metric-left.done { color:var(--water); }
+    .ring.hit { animation:hit .6s cubic-bezier(.34,1.56,.64,1); }
+    @keyframes hit { 50%{transform:scale(1.08)} }
+
+    .coach { margin:14px 6px 0; padding:12px 14px; background:var(--card2); border-radius:14px; display:flex; gap:10px; align-items:center; font-size:14px; line-height:1.35; }
+    .coach-icon { font-size:20px; flex-shrink:0; }
+    .coach b { font-weight:700; }
+    .coach .tag { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); display:block; margin-bottom:1px; }
+    .coach.perfect { background:var(--gold-soft); }
 
     /* ADD */
     .add { padding:12px; display:flex; flex-direction:column; gap:10px; }
@@ -90,7 +96,7 @@
     @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(255,59,48,.45)} 50%{box-shadow:0 0 0 10px rgba(255,59,48,0)} }
     .btn-primary { height:48px; padding:0 20px; border-radius:14px; background:var(--btn); color:var(--btn-text); font-weight:700; font-size:15px; transition:transform .12s; }
     .btn-primary:active { transform:scale(0.95); }
-    .hint { font-size:12px; color:var(--muted); padding:0 4px; min-height:0; }
+    .hint { font-size:12px; color:var(--muted); padding:0 4px; }
     .hint:empty { display:none; }
     .chips { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; margin:0 -12px; padding:0 12px 2px; }
     .chips::-webkit-scrollbar { display:none; }
@@ -98,31 +104,35 @@
     .chip { flex-shrink:0; background:var(--card2); border-radius:999px; padding:8px 12px; font-size:13px; font-weight:600; display:flex; gap:6px; align-items:center; white-space:nowrap; transition:transform .12s; }
     .chip:active { transform:scale(0.94); }
     .chip small { color:var(--muted); font-weight:500; font-size:12px; }
-
-    /* WATER */
-    .water { padding:16px 16px 14px; }
-    .water-head { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; }
-    .label { font-size:13px; font-weight:700; color:var(--water); display:flex; align-items:center; gap:6px; }
-    .water-val { font-size:15px; color:var(--muted); margin-top:4px; font-weight:500; }
-    .water-val b { font-family:var(--font-round); font-size:24px; font-weight:800; color:var(--text); letter-spacing:-0.02em; }
-    .streak { display:flex; align-items:center; gap:6px; background:var(--water-soft); border-radius:999px; padding:6px 11px 6px 9px; font-size:13px; font-weight:700; color:var(--water); transition:all .3s; }
-    .streak.gold { background:rgba(217,154,30,0.15); color:var(--gold); }
-    .streak .streak-lbl { font-weight:500; opacity:.8; }
-    .bar { position:relative; height:10px; background:var(--water-soft); border-radius:999px; }
-    .bar-fill { position:absolute; left:0; top:0; bottom:0; width:0; background:var(--water); border-radius:999px; transition:width .8s cubic-bezier(.22,1,.36,1); max-width:100%; }
-    .bar-pace { position:absolute; top:-4px; bottom:-4px; width:3px; margin-left:-1.5px; border-radius:2px; background:var(--text); opacity:.35; transition:left .6s; }
-    .bar-pace[hidden] { display:none; }
-    .water-note { font-size:13px; color:var(--muted); margin-top:10px; line-height:1.35; }
-    .water-note.behind { color:var(--text); }
-    .water-note b { color:var(--water); font-weight:700; }
-    .water-btns { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
-    .wbtn { height:52px; border-radius:14px; background:var(--water-soft); color:var(--water); display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.15; transition:transform .12s, background .2s; }
+    .water-btns { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .wbtn { height:46px; border-radius:14px; background:var(--water-soft); color:var(--water); display:flex; align-items:center; justify-content:center; gap:5px; font-size:15px; font-weight:800; transition:transform .12s, background .2s, color .2s; }
+    .wbtn span { font-size:12px; font-weight:600; opacity:.8; }
     .wbtn:active { transform:scale(0.94); }
-    .wbtn b { font-size:15px; font-weight:800; }
-    .wbtn span { font-size:11px; font-weight:600; opacity:.75; }
     .wbtn.suggest { background:var(--water); color:#fff; }
-    .water-foot { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-top:12px; font-weight:500; }
-    .water-foot .met { color:var(--water); }
+
+    /* WEEK */
+    .week { padding:16px 14px 14px; }
+    .week-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px; padding:0 2px; }
+    .week-head h2 { white-space:nowrap; font-family:var(--font-display); font-size:20px; font-weight:800; letter-spacing:-0.02em; }
+    .streaks { display:flex; gap:6px; flex-wrap:wrap; justify-content:flex-end; }
+    .pill { display:flex; align-items:center; gap:4px; border-radius:999px; padding:5px 10px; font-size:12px; font-weight:700; background:var(--card2); white-space:nowrap; }
+    .pill.water { background:var(--water-soft); color:var(--water); }
+    .pill.gold { background:var(--gold-soft); color:var(--gold); }
+    .week-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; text-align:center; }
+    .day { display:flex; flex-direction:column; align-items:center; gap:5px; padding:6px 0 8px; border-radius:12px; }
+    .day.today { background:var(--card2); }
+    .day-name { font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; }
+    .day.today .day-name { color:var(--text); }
+    .day-dots { display:flex; flex-direction:column; gap:4px; }
+    .d { width:10px; height:10px; border-radius:50%; border:2px solid var(--soft); }
+    .d.on.c { background:var(--cal); border-color:var(--cal); }
+    .d.on.p { background:var(--prot); border-color:var(--prot); }
+    .d.on.w { background:var(--water); border-color:var(--water); }
+    .d.none { border-style:dotted; opacity:.5; }
+    .day-star { font-size:12px; height:14px; line-height:14px; }
+    .week-foot { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-top:10px; padding:0 2px; font-weight:500; }
+    .legend { display:flex; gap:10px; }
+    .legend span { display:flex; align-items:center; gap:4px; }
 
     /* LOG */
     .section-head { display:flex; justify-content:space-between; align-items:baseline; padding:10px 4px 0; }
@@ -163,7 +173,7 @@
     .field label { flex:1; font-size:16px; display:flex; align-items:center; gap:8px; }
     .field input { width:90px; text-align:right; background:none; border:none; outline:none; font-size:16px; font-weight:600; color:var(--text); }
     .field .unit { width:36px; text-align:left; padding-left:6px; color:var(--muted); font-size:15px; }
-    .field-btn { width:100%; height:50px; padding:0 16px; text-align:left; font-size:16px; position:relative; }
+    .field-btn { width:100%; height:50px; padding:0 16px; text-align:left; font-size:16px; position:relative; display:block; }
     .field-btn + .field-btn::before { content:''; position:absolute; top:0; left:16px; right:0; height:1px; background:var(--line); transform:scaleY(.5); }
     .field-btn.blue { color:var(--water); } .field-btn.red { color:var(--red); }
     .sheet .btn-primary { width:100%; margin-top:20px; height:52px; font-size:16px; }
@@ -171,16 +181,20 @@
 
     /* CELEBRATION */
     .cel { position:fixed; inset:0; z-index:9999; background:#04101c; display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .6s ease; overflow:hidden; }
+    .cel.gold { background:#140d02; }
     .cel.active { opacity:1; pointer-events:all; }
     .cel-glow { position:absolute; inset:0; background:radial-gradient(circle at 50% 44%, rgba(74,163,255,.28) 0%, rgba(4,16,40,.7) 55%, transparent 72%); animation:celGlow 3.5s ease-in-out infinite; }
+    .cel.gold .cel-glow { background:radial-gradient(circle at 50% 44%, rgba(242,184,75,.3) 0%, rgba(40,24,4,.7) 55%, transparent 72%); }
     @keyframes celGlow { 0%,100%{transform:scale(1);opacity:.75} 50%{transform:scale(1.1);opacity:1} }
     .cel-ring { position:absolute; left:50%; top:44%; width:120px; height:120px; margin:-60px 0 0 -60px; border-radius:50%; border:1.5px solid rgba(74,163,255,.22); animation:celRing 3.2s ease-out infinite; }
+    .cel.gold .cel-ring { border-color:rgba(242,184,75,.25); }
     .cel-ring.r2 { animation-delay:1.07s; } .cel-ring.r3 { animation-delay:2.14s; }
     @keyframes celRing { 0%{transform:scale(.5);opacity:1} 100%{transform:scale(8);opacity:0} }
     .cel-content { position:relative; z-index:2; text-align:center; padding:0 24px; color:#fff; }
     .cel-drop { font-size:64px; filter:drop-shadow(0 0 28px rgba(74,163,255,.7)); }
     .cel-main { font-family:var(--font-display); font-size:min(52px, 13vw); font-weight:900; letter-spacing:-0.03em; margin-top:8px; text-shadow:0 0 50px rgba(74,163,255,.45); }
     .cel-sub { font-size:13px; color:rgba(140,200,255,.9); letter-spacing:.3em; text-transform:uppercase; margin-top:8px; font-weight:600; }
+    .cel.gold .cel-sub { color:rgba(255,215,140,.9); }
     .cel-streak { font-size:15px; color:rgba(255,255,255,.6); margin-top:14px; font-weight:500; }
     .cel-dismiss { font-size:12px; color:rgba(255,255,255,.3); margin-top:40px; letter-spacing:.15em; text-transform:uppercase; }
     .cel.active .cel-drop { animation:pop .65s cubic-bezier(.34,1.56,.64,1) both; }
@@ -203,9 +217,9 @@
   <div class="cel-glow"></div>
   <div class="cel-ring"></div><div class="cel-ring r2"></div><div class="cel-ring r3"></div>
   <div class="cel-content">
-    <div class="cel-drop">💧</div>
-    <div class="cel-main">HYDRATED</div>
-    <div class="cel-sub">goal complete</div>
+    <div class="cel-drop" id="celIcon">💧</div>
+    <div class="cel-main" id="celTitle">HYDRATED</div>
+    <div class="cel-sub" id="celSub">goal complete</div>
     <div class="cel-streak" id="celStreakText"></div>
     <div class="cel-dismiss">tap to close</div>
   </div>
@@ -223,27 +237,38 @@
     </button>
   </header>
 
-  <!-- Calories + protein -->
-  <section class="card hero">
-    <div class="metric" onclick="openSettings('settingCal')">
-      <div class="ring">
-        <svg viewBox="0 0 120 120"><circle class="bg-cal" cx="60" cy="60" r="52"/><circle class="fg fg-cal" id="calArc" cx="60" cy="60" r="52"/></svg>
-        <div class="ring-center"><div class="ring-num num" id="calCurrent">0</div><div class="ring-of num">of <span id="calGoal">3200</span></div></div>
+  <!-- Three equal rings + coach -->
+  <section class="card rings">
+    <div class="ring-row">
+      <div class="metric m-cal" onclick="openSettings('settingCal')">
+        <div class="ring" id="calRing">
+          <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" style="stroke:var(--cal-soft)"/><circle class="fg" id="calArc" cx="60" cy="60" r="52" style="stroke:var(--cal)"/></svg>
+          <div class="ring-center"><div class="ring-num num" id="calCurrent">0</div><div class="ring-of num">of <span id="calGoal">3200</span></div></div>
+        </div>
+        <div class="metric-label"><span class="dot" style="background:var(--cal)"></span>Calories</div>
+        <div class="metric-left num" id="calLeft"></div>
       </div>
-      <div class="metric-label"><span class="dot" style="background:var(--cal)"></span>Calories</div>
-      <div class="metric-left num" id="calLeft"></div>
-    </div>
-    <div class="metric" onclick="openSettings('settingProt')">
-      <div class="ring">
-        <svg viewBox="0 0 120 120"><circle class="bg-prot" cx="60" cy="60" r="52"/><circle class="fg fg-prot" id="protArc" cx="60" cy="60" r="52"/></svg>
-        <div class="ring-center"><div class="ring-num num" id="protCurrent">0</div><div class="ring-of num">of <span id="protGoal">190</span>g</div></div>
+      <div class="metric m-prot" onclick="openSettings('settingProt')">
+        <div class="ring" id="protRing">
+          <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" style="stroke:var(--prot-soft)"/><circle class="fg" id="protArc" cx="60" cy="60" r="52" style="stroke:var(--prot)"/></svg>
+          <div class="ring-center"><div class="ring-num num" id="protCurrent">0</div><div class="ring-of num">of <span id="protGoal">190</span>g</div></div>
+        </div>
+        <div class="metric-label"><span class="dot" style="background:var(--prot)"></span>Protein</div>
+        <div class="metric-left num" id="protLeft"></div>
       </div>
-      <div class="metric-label"><span class="dot" style="background:var(--prot)"></span>Protein</div>
-      <div class="metric-left num" id="protLeft"></div>
+      <div class="metric m-water" onclick="openSettings('settingWater')">
+        <div class="ring" id="waterRing">
+          <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" style="stroke:var(--water-soft)"/><circle class="fg" id="waterArc" cx="60" cy="60" r="52" style="stroke:var(--water)"/></svg>
+          <div class="ring-center"><div class="ring-num num" id="cupNum">0</div><div class="ring-of num">of <span id="waterGoalDisplay">110</span> oz</div></div>
+        </div>
+        <div class="metric-label"><span class="dot" style="background:var(--water)"></span>Water</div>
+        <div class="metric-left num" id="waterLeft"></div>
+      </div>
     </div>
+    <div class="coach" id="coach"></div>
   </section>
 
-  <!-- Add food -->
+  <!-- Add -->
   <section class="card add">
     <div class="input-row">
       <input class="text-input" id="manualInput" placeholder="Chicken bowl 650 cal 45g protein" autocomplete="off" enterkeyhint="done" />
@@ -254,25 +279,24 @@
     </div>
     <div class="hint" id="voiceStatus"></div>
     <div class="chips" id="recentChips"></div>
+    <div class="water-btns">
+      <button class="wbtn" id="w8" onclick="addWater(8)">💧 8 <span>oz</span></button>
+      <button class="wbtn" id="w16" onclick="addWater(16)">💧 16 <span>oz</span></button>
+      <button class="wbtn" id="w32" onclick="addWater(32)">💧 32 <span>oz</span></button>
+    </div>
   </section>
 
-  <!-- Water -->
-  <section class="card water">
-    <div class="water-head">
-      <div>
-        <div class="label">💧 Water</div>
-        <div class="water-val num"><b id="cupNum">0</b> / <span id="waterGoalDisplay" onclick="openSettings('settingWater')">110</span> oz</div>
-      </div>
-      <div class="streak" id="wPill"><span>🔥</span><span class="num" id="wStreakNum">0</span><span class="streak-lbl">day streak</span></div>
+  <!-- Week -->
+  <section class="card week">
+    <div class="week-head">
+      <h2>This week</h2>
+      <div class="streaks" id="streaks"></div>
     </div>
-    <div class="bar"><div class="bar-fill" id="waterBar"></div><div class="bar-pace" id="waterPace" hidden></div></div>
-    <div class="water-note" id="waterNote"></div>
-    <div class="water-btns">
-      <button class="wbtn" id="w8" onclick="addWater(8)"><b>+8</b><span>glass</span></button>
-      <button class="wbtn" id="w16" onclick="addWater(16)"><b>+16</b><span>bottle</span></button>
-      <button class="wbtn" id="w32" onclick="addWater(32)"><b>+32</b><span>big bottle</span></button>
+    <div class="week-grid" id="weekGrid"></div>
+    <div class="week-foot">
+      <div class="legend"><span><i class="d on c"></i>Cal</span><span><i class="d on p"></i>Protein</span><span><i class="d on w"></i>Water</span></div>
+      <span id="weekSummary"></span>
     </div>
-    <div class="water-foot"><span id="wStreakTitle"></span><span id="wYesterday" class="num"></span></div>
   </section>
 
   <!-- Log -->
@@ -298,6 +322,13 @@
       <button class="field-btn blue" onclick="testCelebration()">Test goal celebration 🎵</button>
     </div>
     <p class="footnote">If you hear nothing, check the volume buttons. On older iOS versions the silent switch can also mute it.</p>
+    <div class="group-label">Your data</div>
+    <div class="group">
+      <button class="field-btn blue" onclick="exportData()">Back up data</button>
+      <button class="field-btn blue" onclick="$('importFile').click()">Restore from backup</button>
+    </div>
+    <input type="file" id="importFile" accept="application/json,.json" hidden onchange="importData(this)" />
+    <p class="footnote">Your data lives only in this phone's browser. Back up now and then so clearing Safari data or switching phones doesn't wipe your history.</p>
     <div class="group-label">Today</div>
     <div class="group">
       <button class="field-btn red" onclick="resetDay()">Reset today's log</button>
@@ -319,22 +350,25 @@ var DEFAULTS = {
   waterYesterdayGoal:null,
   halfwaySoundPlayed:false,
   celebrationShownToday:false,
+  perfectShownToday:false,
   lastWaterAt:null,
   lastNudgeAt:null,
-  recent:[]
+  recent:[],
+  history:[],   // [{day:'YYYY-MM-DD', cal, prot, water, goals:{cal,prot,water}, n}]
+  logStreak:0
 };
-var state = JSON.parse(JSON.stringify(DEFAULTS));
+var state = clone(DEFAULTS);
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
 
 function loadState() {
   try {
     var saved = localStorage.getItem('trackState');
     if (saved) {
       var p = JSON.parse(saved);
-      state = Object.assign({}, JSON.parse(JSON.stringify(DEFAULTS)), p);
+      state = Object.assign(clone(DEFAULTS), p);
       state.goals = Object.assign({}, DEFAULTS.goals, p.goals);
       state.totals = Object.assign({}, DEFAULTS.totals, p.totals);
-      if (!Array.isArray(state.log)) state.log = [];
-      if (!Array.isArray(state.recent)) state.recent = [];
+      ['log','recent','history'].forEach(function(k){ if (!Array.isArray(state[k])) state[k] = []; });
     }
   } catch (e) {}
   checkRollover();
@@ -343,28 +377,46 @@ function saveState() { try { localStorage.setItem('trackState', JSON.stringify(s
 
 // A "day" runs 2am → 2am, same as before.
 function dayStart(d) { var x = new Date(d.getTime() - 2*3600e3); x.setHours(0,0,0,0); return x; }
+function dayKey(d) { var x = dayStart(d); return x.getFullYear() + '-' + String(x.getMonth()+1).padStart(2,'0') + '-' + String(x.getDate()).padStart(2,'0'); }
+
 function checkRollover() {
-  var gap = Math.round((dayStart(new Date()) - dayStart(new Date(state.lastReset))) / 864e5);
+  var last = new Date(state.lastReset);
+  var gap = Math.round((dayStart(new Date()) - dayStart(last)) / 864e5);
   if (gap <= 0) return false;
-  var met = state.totals.water >= state.goals.water;
+  var t = state.totals, g = state.goals, met = t.water >= g.water;
+
+  // Save the finished day to history.
+  state.history = state.history.filter(function(h){ return h.day !== dayKey(last); });
+  state.history.push({day:dayKey(last), cal:t.cal, prot:t.prot, water:t.water, goals:{cal:g.cal, prot:g.prot, water:g.water}, n:state.log.length});
+  state.history = state.history.slice(-90);
+
   if (gap === 1) {
-    state.waterYesterday = state.totals.water;
+    state.waterYesterday = t.water;
     state.waterStreak = met ? (state.waterStreak||0) + 1 : 0;
+    state.logStreak = state.log.length ? (state.logStreak||0) + 1 : 0;
   } else {
-    // Skipped at least one whole day → streak is broken.
+    // Skipped at least one whole day → streaks are broken.
     state.waterYesterday = 0;
     state.waterStreak = 0;
+    state.logStreak = 0;
   }
-  state.waterYesterdayGoal = state.goals.water;
+  state.waterYesterdayGoal = g.water;
   state.totals = {cal:0, prot:0, water:0};
   state.log = [];
   state.halfwaySoundPlayed = false;
   state.celebrationShownToday = false;
+  state.perfectShownToday = false;
   state.lastReset = new Date().toISOString();
   saveState();
   return true;
 }
-function displayStreak() { return (state.waterStreak||0) + (state.totals.water >= state.goals.water ? 1 : 0); }
+function hits(day) { // day = {cal, prot, water, goals}
+  return { c: day.cal >= day.goals.cal, p: day.prot >= day.goals.prot, w: day.water >= day.goals.water };
+}
+function todayDay() { return {cal:state.totals.cal, prot:state.totals.prot, water:state.totals.water, goals:state.goals, n:state.log.length}; }
+function isPerfect(day) { var h = hits(day); return h.c && h.p && h.w; }
+function waterStreakNow() { return (state.waterStreak||0) + (state.totals.water >= state.goals.water ? 1 : 0); }
+function logStreakNow() { return (state.logStreak||0) + (state.log.length ? 1 : 0); }
 
 // ───────── HELPERS ─────────
 function $(id) { return document.getElementById(id); }
@@ -376,37 +428,45 @@ function setRing(el, frac) {
   el.style.strokeDasharray = CIRC;
   el.style.strokeDashoffset = CIRC * (1 - Math.max(0, Math.min(1, frac)));
 }
+function bump(id) { var el = $(id); el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); }
 
 // ───────── RENDER ─────────
 function render() {
   $('dateLabel').textContent = new Date().toLocaleDateString('en-US', {weekday:'long', month:'short', day:'numeric'});
-
   var g = state.goals, t = state.totals;
+
   $('calCurrent').textContent = fmt(t.cal);
   $('calGoal').textContent = fmt(g.cal);
   setRing($('calArc'), t.cal / g.cal);
   var calLeft = g.cal - t.cal;
-  $('calLeft').textContent = calLeft > 0 ? fmt(calLeft) + ' left' : (calLeft === 0 ? 'Goal hit ✓' : fmt(-calLeft) + ' over');
+  $('calLeft').textContent = calLeft > 0 ? fmt(calLeft) + ' left' : (calLeft === 0 ? 'Done ✓' : '+' + fmt(-calLeft) + ' over');
   $('calLeft').className = 'metric-left num' + (calLeft <= 0 ? ' done' : '');
 
   $('protCurrent').textContent = fmt(t.prot);
   $('protGoal').textContent = fmt(g.prot);
   setRing($('protArc'), t.prot / g.prot);
   var protLeft = g.prot - t.prot;
-  $('protLeft').textContent = protLeft > 0 ? fmt(protLeft) + 'g left' : 'Goal hit ✓';
+  $('protLeft').textContent = protLeft > 0 ? fmt(protLeft) + 'g left' : 'Done ✓';
   $('protLeft').className = 'metric-left num' + (protLeft <= 0 ? ' done' : '');
 
-  renderWater();
-  renderLog();
+  $('cupNum').textContent = fmt(t.water);
+  $('waterGoalDisplay').textContent = fmt(g.water);
+  setRing($('waterArc'), t.water / g.water);
+  var wLeft = g.water - t.water;
+  $('waterLeft').textContent = wLeft > 0 ? fmt(wLeft) + ' oz left' : 'Done ✓';
+  $('waterLeft').className = 'metric-left num' + (wLeft <= 0 ? ' done' : '');
+
+  renderCoach();
   renderRecent();
+  renderWeek();
+  renderLog();
 }
 
-// Where you "should" be: goal spread evenly from 8am to 9pm.
-function expectedWater() {
+// Pace: food from 8am→10pm, water from 8am→9pm.
+function paceFrac(endHour) {
   var n = new Date(), h = n.getHours() + n.getMinutes()/60;
   if (h < 2) h += 24; // still "today" until 2am
-  var f = (h - 8) / (21 - 8);
-  return Math.round(state.goals.water * Math.max(0, Math.min(1, f)));
+  return Math.max(0, Math.min(1, (h - 8) / (endHour - 8)));
 }
 function hoursSinceWater() {
   if (!state.lastWaterAt) return null;
@@ -415,47 +475,73 @@ function hoursSinceWater() {
   return (Date.now() - t.getTime()) / 3600e3;
 }
 
-function renderWater() {
-  var cur = state.totals.water, goal = state.goals.water;
-  $('cupNum').textContent = fmt(cur);
-  $('waterGoalDisplay').textContent = fmt(goal);
-  $('waterBar').style.width = Math.min(100, cur/goal*100) + '%';
+// One clear "do this next" message, picked from whatever is most behind.
+function coachMessage() {
+  var g = state.goals, t = state.totals, today = todayDay(), h = hits(today);
+  if (h.c && h.p && h.w) return {icon:'🏆', tag:'Perfect day', text:'All three goals hit. That\'s how it\'s done.', perfect:true};
 
-  var exp = expectedWater(), pace = $('waterPace');
-  if (exp > 0 && cur < goal) { pace.hidden = false; pace.style.left = Math.min(100, exp/goal*100) + '%'; }
-  else pace.hidden = true;
+  var fFood = paceFrac(22), fWater = paceFrac(21);
+  var gaps = [
+    {k:'w', behind: g.water*fWater - t.water, frac: fWater - t.water/g.water, done:h.w},
+    {k:'p', behind: g.prot*fFood - t.prot,   frac: fFood - t.prot/g.prot,     done:h.p},
+    {k:'c', behind: g.cal*fFood - t.cal,     frac: fFood - t.cal/g.cal,       done:h.c}
+  ].filter(function(x){ return !x.done; }).sort(function(a,b){ return b.frac - a.frac; });
 
-  // Note + suggested button
-  var note = $('waterNote'), behind = exp - cur, left = goal - cur, since = hoursSinceWater();
-  ['w8','w16','w32'].forEach(function(id){ $(id).classList.remove('suggest'); });
-  note.classList.remove('behind');
-  if (cur >= goal) {
-    note.innerHTML = 'Goal done for today. Your future self says thanks.';
-  } else if (behind >= 8) {
-    var pick = behind >= 24 ? 32 : behind >= 12 ? 16 : 8;
-    $('w' + pick).classList.add('suggest');
-    note.classList.add('behind');
-    note.innerHTML = 'You\'re <b>' + fmt(behind) + ' oz behind</b> pace.' +
-      (since !== null && since >= 1.5 ? ' Last drink was ' + Math.floor(since) + 'h ago.' : '') +
-      ' Drink a ' + (pick === 8 ? 'glass' : pick === 16 ? 'bottle' : 'big bottle') + ' now to catch up.';
-  } else if (cur === 0 && exp === 0) {
-    note.innerHTML = 'Start the day with a glass of water. ' + fmt(goal) + ' oz to go.';
-  } else {
-    note.innerHTML = 'On pace · ' + fmt(left) + ' oz to go';
+  if (fFood === 0 && !state.log.length) return {icon:'☀️', tag:'Morning', text:'Start with a glass of water, then log breakfast.'};
+  var top = gaps[0];
+  if (!top || top.frac < 0.12) {
+    var left = [];
+    if (!h.c) left.push(fmt(g.cal - t.cal) + ' cal');
+    if (!h.p) left.push(fmt(g.prot - t.prot) + 'g protein');
+    if (!h.w) left.push(fmt(g.water - t.water) + ' oz water');
+    return {icon:'👌', tag:'On track', text:'Left today: ' + left.join(' · ')};
   }
+  var late = new Date().getHours() >= 20 || new Date().getHours() < 2;
+  if (top.k === 'w') {
+    var since = hoursSinceWater(), b = Math.round(top.behind);
+    var pick = b >= 24 ? 32 : b >= 12 ? 16 : 8;
+    return {icon:'💧', tag:'Next up', suggest:pick,
+      text:'Drink <b>' + pick + ' oz</b> now. You\'re ' + fmt(b) + ' oz behind' + (since !== null && since >= 1.5 ? ', last drink ' + Math.floor(since) + 'h ago.' : '.')};
+  }
+  if (top.k === 'p') {
+    var pl = g.prot - t.prot;
+    return {icon:'🥩', tag:'Next up', text:'<b>' + fmt(pl) + 'g protein</b> left. ' + (late ? 'A shake or Greek yogurt before bed closes the gap.' : 'Make protein the base of your next meal.')};
+  }
+  var cl = g.cal - t.cal;
+  return {icon:'🍽️', tag:'Next up', text:'<b>' + fmt(cl) + ' cal</b> left. ' + (late ? 'Time for a solid snack.' : 'You\'re behind pace, so don\'t skip your next meal.')};
+}
+function renderCoach() {
+  var m = coachMessage(), el = $('coach');
+  el.className = 'coach' + (m.perfect ? ' perfect' : '');
+  el.innerHTML = '<span class="coach-icon">' + m.icon + '</span><div><span class="tag">' + m.tag + '</span>' + m.text + '</div>';
+  ['w8','w16','w32'].forEach(function(id){ $(id).classList.toggle('suggest', m.suggest && id === 'w' + m.suggest); });
+}
 
-  var s = displayStreak();
-  $('wStreakNum').textContent = s;
-  $('wPill').classList.toggle('gold', s >= 30);
-  var title = s >= 60 ? 'Unbreakable 🌊' : s >= 30 ? 'Hydration king 👑' : s >= 14 ? 'Locked in' : s >= 7 ? 'Consistent' : s >= 1 ? 'Building it' : 'Hit the goal to start a streak';
-  $('wStreakTitle').textContent = title;
+function renderWeek() {
+  var days = [], now = new Date();
+  for (var i = 6; i >= 0; i--) {
+    var d = new Date(dayStart(now).getTime() + 12*3600e3 - i*864e5), key = dayKey(new Date(d.getTime() + 2*3600e3));
+    var rec = i === 0 ? todayDay() : state.history.filter(function(h){ return h.day === key; })[0];
+    days.push({name: d.toLocaleDateString('en-US', {weekday:'narrow'}), rec: rec, today: i === 0});
+  }
+  var perfect = 0;
+  $('weekGrid').innerHTML = days.map(function(x){
+    var dots;
+    if (!x.rec) dots = '<i class="d none"></i><i class="d none"></i><i class="d none"></i>';
+    else {
+      var h = hits(x.rec);
+      if (h.c && h.p && h.w) perfect++;
+      dots = '<i class="d c' + (h.c ? ' on' : '') + '"></i><i class="d p' + (h.p ? ' on' : '') + '"></i><i class="d w' + (h.w ? ' on' : '') + '"></i>';
+    }
+    var star = x.rec && isPerfect(x.rec) ? '⭐' : '';
+    return '<div class="day' + (x.today ? ' today' : '') + '"><span class="day-name">' + x.name + '</span><div class="day-dots">' + dots + '</div><span class="day-star">' + star + '</span></div>';
+  }).join('');
+  $('weekSummary').textContent = perfect ? perfect + ' perfect day' + (perfect > 1 ? 's' : '') : '';
 
-  var yd = $('wYesterday');
-  if (state.waterYesterday !== null && state.waterYesterday !== undefined) {
-    var ydG = state.waterYesterdayGoal || goal, met = state.waterYesterday >= ydG;
-    yd.textContent = 'Yesterday ' + state.waterYesterday + '/' + ydG + (met ? ' ✓' : '');
-    yd.className = 'num' + (met ? ' met' : '');
-  } else yd.textContent = '';
+  var ls = logStreakNow(), ws = waterStreakNow();
+  $('streaks').innerHTML =
+    '<span class="pill' + (ls >= 7 ? ' gold' : '') + '">🔥 ' + ls + 'd logging</span>' +
+    '<span class="pill water' + (ws >= 30 ? ' gold' : '') + '">💧 ' + ws + 'd water</span>';
 }
 
 function renderLog() {
@@ -477,9 +563,33 @@ function renderRecent() {
     var bits = [];
     if (r.cal) bits.push(fmt(r.cal));
     if (r.prot) bits.push(fmt(r.prot) + 'g');
-    return '<button class="chip" onclick="addRecent(' + i + ')">+ ' + esc(r.desc) + ' <small class="num">' + bits.join(' · ') + '</small></button>';
+    return '<button class="chip" data-i="' + i + '">+ ' + esc(r.desc) + ' <small class="num">' + bits.join(' · ') + '</small></button>';
   }).join('');
 }
+// Tap a recent food to add it again; press and hold to remove it from the list.
+(function(){
+  var timer = null, longPressed = false;
+  var box = $('recentChips');
+  box.addEventListener('pointerdown', function(e){
+    var chip = e.target.closest('.chip'); if (!chip) return;
+    longPressed = false;
+    timer = setTimeout(function(){
+      longPressed = true;
+      var r = state.recent[+chip.dataset.i]; if (!r) return;
+      if (confirm('Remove "' + r.desc + '" from recent foods?')) {
+        state.recent.splice(+chip.dataset.i, 1); saveState(); renderRecent();
+      }
+    }, 550);
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(function(ev){ box.addEventListener(ev, function(){ clearTimeout(timer); }); });
+  box.addEventListener('scroll', function(){ clearTimeout(timer); }, {passive:true});
+  box.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+  box.addEventListener('click', function(e){
+    var chip = e.target.closest('.chip'); if (!chip) return;
+    if (longPressed) { longPressed = false; return; }
+    var r = state.recent[+chip.dataset.i]; if (r) addEntry(r.cal, r.prot, 0, r.desc);
+  });
+})();
 
 // ───────── AUDIO ─────────
 // One shared AudioContext (iPhones only allow a few; the old code made a new one per tap).
@@ -502,6 +612,7 @@ function tone(freq, start, dur, vol) {
 function playWaterAddSound(oz) { tone(oz <= 8 ? 440 : oz <= 16 ? 523.25 : 659.25, 0, 0.22, 0.11); }
 function playSuccessSound() { [[523.25,0],[659.25,0.1],[783.99,0.2]].forEach(function(p){ tone(p[0], p[1], 0.32, 0.09); }); }
 function playHalfwaySound() { tone(494, 0, 0.45, 0.11); tone(587, 0.12, 0.5, 0.11); }
+function playGoalChime() { [[659.25,0],[783.99,0.12],[1046.5,0.24]].forEach(function(p){ tone(p[0], p[1], 0.5, 0.1); }); }
 
 // The song plays through a plain <audio> element (no Web Audio routing), which
 // is what iPhones treat as "real" media. iOS only lets an element play without
@@ -526,7 +637,7 @@ function setAudioSession(type) {
 }
 
 var celTimer = null;
-function celebrate() {
+function celebrate(kind) {
   celebrating = true;
   audioUnlocked = true;
   setAudioSession('playback');
@@ -535,10 +646,16 @@ function celebrate() {
   try { a.currentTime = 0; } catch (e) {}
   var p = a.play();
   if (p && p.catch) p.catch(function(){});
-  var s = displayStreak();
-  $('celStreakText').textContent = s > 1 ? s + '-day streak 🔥' : 'Day one. Do it again tomorrow.';
+  var perfect = kind === 'perfect';
+  $('celOverlay').classList.toggle('gold', perfect);
+  $('celIcon').textContent = perfect ? '🏆' : '💧';
+  $('celTitle').textContent = perfect ? 'PERFECT DAY' : 'HYDRATED';
+  $('celSub').textContent = perfect ? 'calories · protein · water' : 'goal complete';
+  var s = waterStreakNow();
+  $('celStreakText').textContent = perfect ? 'All three goals hit today 🔥'
+    : (s > 1 ? s + '-day water streak 🔥' : 'Day one. Do it again tomorrow.');
   $('celOverlay').classList.add('active');
-  launchParticles();
+  launchParticles(perfect);
   clearTimeout(celTimer);
   celTimer = setTimeout(dismissCelebration, 9500);
 }
@@ -553,8 +670,8 @@ function dismissCelebration() {
 }
 function testCelebration() { closeSettings(); celebrate(); }
 
-function launchParticles() {
-  var colors = ['#4aa3ff','#ffffff','#ff7d4d','#32d583','#a8d8ff','#c8f0ff'];
+function launchParticles(gold) {
+  var colors = gold ? ['#f2b84b','#ffffff','#ff7d4d','#32d583','#4aa3ff','#ffe2a0'] : ['#4aa3ff','#ffffff','#ff7d4d','#32d583','#a8d8ff','#c8f0ff'];
   for (var i = 0; i < 40; i++) {
     var p = document.createElement('div');
     var sz = 5 + Math.random()*7, dur = 1.9 + Math.random()*2.3, delay = i*0.065;
@@ -565,50 +682,61 @@ function launchParticles() {
   }
 }
 
-// ───────── WATER ─────────
-function checkWaterMilestones(prev) {
-  var goal = state.goals.water, cur = state.totals.water;
-  if (prev < goal*0.5 && cur >= goal*0.5 && cur < goal && !state.halfwaySoundPlayed) {
-    state.halfwaySoundPlayed = true; saveState();
+// ───────── GOALS / MILESTONES ─────────
+// Called after anything is added, with the totals from before the add.
+function checkMilestones(prev) {
+  var g = state.goals, t = state.totals;
+  var crossed = function(k){ return prev[k] < g[k] && t[k] >= g[k]; };
+
+  if (prev.water < g.water*0.5 && t.water >= g.water*0.5 && t.water < g.water && !state.halfwaySoundPlayed) {
+    state.halfwaySoundPlayed = true;
     setTimeout(playHalfwaySound, 200);
-    showToast('💧 Halfway there. ' + fmt(goal - cur) + ' oz to go');
+    showToast('💧 Halfway there. ' + fmt(g.water - t.water) + ' oz to go');
   }
-  if (prev < goal && cur >= goal && !state.celebrationShownToday) {
-    state.celebrationShownToday = true; saveState();
-    celebrate();
+  if (crossed('cal')) { bump('calRing'); setTimeout(playGoalChime, 150); showToast('🔥 Calorie goal hit'); }
+  if (crossed('prot')) { bump('protRing'); setTimeout(playGoalChime, 150); showToast('💪 Protein goal hit'); }
+  if (crossed('water')) bump('waterRing');
+
+  if (isPerfect(todayDay()) && !state.perfectShownToday) {
+    state.perfectShownToday = true; state.celebrationShownToday = true;
+    saveState(); celebrate('perfect'); return;
   }
+  if (crossed('water') && !state.celebrationShownToday) {
+    state.celebrationShownToday = true;
+    saveState(); celebrate();
+  }
+  saveState();
 }
+
+// ───────── ADDING ─────────
 function addWater(oz) {
   checkRollover();
-  var prev = state.totals.water;
+  var prev = clone(state.totals);
   state.totals.water += oz;
   state.lastWaterAt = new Date().toISOString();
   state.log.push({cal:0, prot:0, water:oz, desc:'Water', time:nowTime()});
   saveState(); render();
   playWaterAddSound(oz);
-  checkWaterMilestones(prev);
+  checkMilestones(prev);
 }
-
-// ───────── ENTRIES ─────────
-function addEntry(cal, prot, water, desc, silent) {
+function addEntry(cal, prot, water, desc) {
   checkRollover();
-  var prevW = state.totals.water;
+  var prev = clone(state.totals);
   state.totals.cal += cal||0; state.totals.prot += prot||0; state.totals.water += water||0;
   if (water) state.lastWaterAt = new Date().toISOString();
   state.log.push({cal:cal||0, prot:prot||0, water:water||0, desc:desc, time:nowTime()});
   if (cal || prot) rememberRecent(desc, cal, prot);
   saveState(); render();
   playSuccessSound();
-  if (!silent) showToast('Added' + (cal ? ' ' + fmt(cal) + ' cal' : '') + (prot ? ' · ' + prot + 'g protein' : '') + (water ? ' · ' + water + ' oz' : ''));
-  if (water) checkWaterMilestones(prevW);
+  showToast('Added' + (cal ? ' ' + fmt(cal) + ' cal' : '') + (prot ? ' · ' + prot + 'g protein' : '') + (water ? ' · ' + water + ' oz' : ''));
+  checkMilestones(prev);
 }
 function rememberRecent(desc, cal, prot) {
   var key = desc.toLowerCase();
   state.recent = state.recent.filter(function(r){ return r.desc.toLowerCase() !== key; });
   state.recent.unshift({desc:desc, cal:cal||0, prot:prot||0});
-  state.recent = state.recent.slice(0, 8);
+  state.recent = state.recent.slice(0, 10);
 }
-function addRecent(i) { var r = state.recent[i]; if (r) addEntry(r.cal, r.prot, 0, r.desc); }
 
 var lastDeleted = null;
 function deleteEntry(idx) {
@@ -702,8 +830,39 @@ function saveSettings() {
 function resetDay() {
   if (!confirm('Clear everything logged today?')) return;
   state.totals = {cal:0, prot:0, water:0}; state.log = [];
-  state.halfwaySoundPlayed = false; state.celebrationShownToday = false;
+  state.halfwaySoundPlayed = false; state.celebrationShownToday = false; state.perfectShownToday = false;
   saveState(); render(); closeSettings(); showToast('Today cleared');
+}
+
+// ───────── BACKUP ─────────
+function exportData() {
+  var name = 'track-backup-' + dayKey(new Date()) + '.json';
+  var blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  var file = null;
+  try { file = new File([blob], name, {type:'application/json'}); } catch (e) {}
+  if (file && navigator.canShare && navigator.canShare({files:[file]})) {
+    navigator.share({files:[file], title:'Track backup'}).catch(function(){});
+    return;
+  }
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+}
+function importData(input) {
+  var f = input.files && input.files[0]; if (!f) return;
+  var r = new FileReader();
+  r.onload = function(){
+    try {
+      var p = JSON.parse(r.result);
+      if (!p || !p.goals || !p.totals) throw new Error('bad');
+      if (!confirm('Replace everything in the app with this backup?')) return;
+      localStorage.setItem('trackState', JSON.stringify(p));
+      loadState(); render(); closeSettings(); showToast('Backup restored');
+    } catch (e) { showToast('That file isn\'t a Track backup'); }
+    input.value = '';
+  };
+  r.readAsText(f);
 }
 
 // ───────── TOAST ─────────
@@ -721,8 +880,8 @@ function hideToast() { $('toast').classList.remove('show'); }
 // ───────── NUDGE ─────────
 // A gentle reminder when you open the app and you're behind on water (at most every 3h).
 function maybeNudge() {
-  var cur = state.totals.water, behind = expectedWater() - cur;
-  if (cur >= state.goals.water || behind < 16) return;
+  var g = state.goals.water, cur = state.totals.water, behind = Math.round(g*paceFrac(21) - cur);
+  if (cur >= g || behind < 16) return;
   var since = hoursSinceWater();
   if (since !== null && since < 2) return;
   if (state.lastNudgeAt && Date.now() - new Date(state.lastNudgeAt).getTime() < 3*3600e3) return;
@@ -734,7 +893,7 @@ function maybeNudge() {
 loadState();
 render();
 maybeNudge();
-setInterval(function(){ if (checkRollover()) render(); else renderWater(); }, 60000);
+setInterval(function(){ if (checkRollover()) render(); else { renderCoach(); renderWeek(); } }, 60000);
 document.addEventListener('visibilitychange', function(){
   if (document.visibilityState === 'visible') { checkRollover(); render(); maybeNudge(); }
 });
