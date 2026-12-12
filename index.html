@@ -4,153 +4,204 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Track" />
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
+  <meta name="color-scheme" content="light dark" />
   <title>Track</title>
   <link rel="manifest" href="/caltrack/manifest.json" />
   <link rel="apple-touch-icon" href="icon.png" />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     :root {
-      --bg:#0a0a0a; --bg2:#111111; --bg3:#1a1a1a; --border:#2a2a2a;
-      --accent:#e8ff47; --accent2:#47ffc8; --text:#f0f0f0; --muted:#666;
-      --red:#ff5c5c; --water:#47b8ff; --radius:16px;
+      --bg:#f2f2f7; --card:#ffffff; --card2:#f2f2f7; --line:rgba(60,60,67,0.12);
+      --text:#111114; --muted:#8a8a8e; --soft:#c7c7cc;
+      --cal:#ff6b35; --cal-soft:rgba(255,107,53,0.14);
+      --prot:#22b573; --prot-soft:rgba(34,181,115,0.14);
+      --water:#2f8fff; --water-soft:rgba(47,143,255,0.12);
+      --gold:#d99a1e; --red:#ff3b30;
+      --btn:#111114; --btn-text:#ffffff;
+      --shadow:0 1px 2px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.05);
+      --r:22px;
+      --font:-apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, "Segoe UI", Roboto, sans-serif;
+      --font-display:-apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, "Segoe UI", Roboto, sans-serif;
+      --font-round:ui-rounded, -apple-system, "SF Pro Rounded", system-ui, sans-serif;
     }
-    body.light-mode {
-      --bg:#f0f0f0; --bg2:#ffffff; --bg3:#e8e8e8;
-      --border:#d8d8d8; --text:#111111; --muted:#888;
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg:#000000; --card:#1c1c1e; --card2:#2c2c2e; --line:rgba(84,84,88,0.45);
+        --text:#f5f5f7; --muted:#8e8e93; --soft:#48484a;
+        --cal:#ff7d4d; --cal-soft:rgba(255,125,77,0.18);
+        --prot:#32d583; --prot-soft:rgba(50,213,131,0.18);
+        --water:#4aa3ff; --water-soft:rgba(74,163,255,0.16);
+        --gold:#f2b84b;
+        --btn:#f5f5f7; --btn-text:#000000;
+        --shadow:none;
+      }
     }
-    html,body { background:var(--bg); color:var(--text); font-family:'Syne',sans-serif; min-height:100dvh; overflow-x:hidden; }
-    .app { max-width:430px; margin:0 auto; min-height:100dvh; display:flex; flex-direction:column; padding:env(safe-area-inset-top,20px) 0 env(safe-area-inset-bottom,20px); }
+    html, body { background:var(--bg); color:var(--text); font-family:var(--font); -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent; }
+    body { min-height:100dvh; overflow-x:hidden; }
+    button { font:inherit; color:inherit; background:none; border:none; cursor:pointer; touch-action:manipulation; }
+    input { font:inherit; color:inherit; }
+    .num { font-variant-numeric:tabular-nums; }
+
+    .app { max-width:440px; margin:0 auto; padding:calc(env(safe-area-inset-top, 0px) + 12px) 16px calc(env(safe-area-inset-bottom, 0px) + 32px); display:flex; flex-direction:column; gap:14px; }
 
     /* HEADER */
-    .header { padding:24px 24px 0; display:flex; justify-content:space-between; align-items:flex-start; }
-    .header-left h1 { font-size:28px; font-weight:800; letter-spacing:-1px; }
-    .date-label { font-family:'DM Mono',monospace; font-size:11px; color:var(--muted); margin-top:2px; letter-spacing:1px; text-transform:uppercase; }
-    .settings-btn { background:var(--bg3); border:1px solid var(--border); border-radius:12px; width:40px; height:40px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:16px; transition:transform 0.15s; }
-    .settings-btn:active { transform:scale(0.92); }
+    .top { display:flex; justify-content:space-between; align-items:flex-end; padding:8px 4px 4px; }
+    .eyebrow { font-size:13px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; }
+    h1 { font-family:var(--font-display); font-size:34px; font-weight:800; letter-spacing:-0.03em; line-height:1.1; }
+    h1 span { color:var(--cal); }
+    .icon-btn { width:40px; height:40px; border-radius:50%; background:var(--card); display:grid; place-items:center; box-shadow:var(--shadow); transition:transform .15s; flex-shrink:0; }
+    .icon-btn:active { transform:scale(0.9); }
+    .icon-btn svg { width:20px; height:20px; }
 
-    /* SCROLL */
-    .scroll-area { flex:1; overflow-y:auto; padding:20px 24px 24px; display:flex; flex-direction:column; gap:14px; }
+    .card { background:var(--card); border-radius:var(--r); box-shadow:var(--shadow); }
 
-    /* METRIC CARDS */
-    .metric-card { background:var(--bg2); border:1px solid var(--border); border-radius:var(--radius); padding:18px 20px; position:relative; overflow:hidden; }
-    .metric-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:var(--accent-color,var(--accent)); opacity:0.75; }
-    .metric-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; }
-    .metric-name { font-size:10px; font-family:'DM Mono',monospace; letter-spacing:2.5px; text-transform:uppercase; color:var(--muted); }
-    .metric-emoji { font-size:17px; }
-    .metric-values { display:flex; align-items:baseline; gap:4px; margin-bottom:11px; }
-    .metric-current { font-size:36px; font-weight:800; letter-spacing:-2px; line-height:1; color:var(--accent-color,var(--accent)); }
-    .metric-sep { font-size:18px; color:var(--muted); font-weight:300; }
-    .metric-goal { font-size:18px; color:var(--muted); font-weight:500; }
-    .metric-unit { font-family:'DM Mono',monospace; font-size:11px; color:var(--muted); margin-left:2px; }
-    .progress-track { height:5px; background:var(--bg3); border-radius:99px; overflow:hidden; }
-    .progress-fill { height:100%; border-radius:99px; background:var(--accent-color,var(--accent)); transition:width 0.5s cubic-bezier(0.34,1.56,0.64,1); max-width:100%; }
-    .progress-pct { font-family:'DM Mono',monospace; font-size:10px; color:var(--muted); margin-top:5px; text-align:right; }
+    /* HERO: calories + protein */
+    .hero { padding:20px 16px 18px; display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .metric { display:flex; flex-direction:column; align-items:center; text-align:center; cursor:pointer; }
+    .ring { position:relative; width:min(140px, 36vw); aspect-ratio:1; }
+    .ring svg { width:100%; height:100%; transform:rotate(-90deg); overflow:visible; }
+    .ring circle { fill:none; stroke-width:11; stroke-linecap:round; }
+    .ring .bg-cal { stroke:var(--cal-soft); }
+    .ring .bg-prot { stroke:var(--prot-soft); }
+    .ring .fg { transition:stroke-dashoffset .8s cubic-bezier(.22,1,.36,1); }
+    .ring .fg-cal { stroke:var(--cal); }
+    .ring .fg-prot { stroke:var(--prot); }
+    .ring-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+    .ring-num { font-family:var(--font-round); font-size:clamp(24px, 7.4vw, 30px); font-weight:800; letter-spacing:-0.03em; line-height:1; }
+    .ring-of { font-size:12px; color:var(--muted); margin-top:3px; font-weight:500; }
+    .metric-label { margin-top:12px; font-size:13px; font-weight:700; display:flex; align-items:center; gap:6px; }
+    .dot { width:8px; height:8px; border-radius:50%; }
+    .metric-left { font-size:13px; color:var(--muted); margin-top:2px; font-weight:500; }
+    .metric-left.done { color:var(--prot); font-weight:600; }
 
-    /* WATER CARD EXTRAS */
-    .water-meta { display:flex; justify-content:space-between; align-items:center; margin-top:5px; }
-    .water-streak-label { font-size:11px; font-weight:700; color:var(--water); transition:color 0.4s; }
-    .water-yesterday-label { font-family:'DM Mono',monospace; font-size:10px; color:var(--muted); }
+    /* ADD */
+    .add { padding:12px; display:flex; flex-direction:column; gap:10px; }
+    .input-row { display:flex; gap:8px; align-items:center; }
+    .text-input { flex:1; min-width:0; height:48px; background:var(--card2); border:1.5px solid transparent; border-radius:14px; padding:0 14px; font-size:16px; outline:none; transition:border-color .2s; }
+    .text-input::placeholder { color:var(--muted); }
+    .text-input:focus { border-color:var(--cal); }
+    .mic { width:48px; height:48px; border-radius:14px; background:var(--card2); box-shadow:none; }
+    .mic.listening { background:var(--red); color:#fff; animation:pulse 1.2s ease infinite; }
+    @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(255,59,48,.45)} 50%{box-shadow:0 0 0 10px rgba(255,59,48,0)} }
+    .btn-primary { height:48px; padding:0 20px; border-radius:14px; background:var(--btn); color:var(--btn-text); font-weight:700; font-size:15px; transition:transform .12s; }
+    .btn-primary:active { transform:scale(0.95); }
+    .hint { font-size:12px; color:var(--muted); padding:0 4px; min-height:0; }
+    .hint:empty { display:none; }
+    .chips { display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; margin:0 -12px; padding:0 12px 2px; }
+    .chips::-webkit-scrollbar { display:none; }
+    .chips:empty { display:none; }
+    .chip { flex-shrink:0; background:var(--card2); border-radius:999px; padding:8px 12px; font-size:13px; font-weight:600; display:flex; gap:6px; align-items:center; white-space:nowrap; transition:transform .12s; }
+    .chip:active { transform:scale(0.94); }
+    .chip small { color:var(--muted); font-weight:500; font-size:12px; }
 
-    /* WATER STREAK PILL — compact */
-    .water-streak-pill { display:flex; align-items:center; gap:5px; background:rgba(71,184,255,0.07); border:1px solid rgba(71,184,255,0.18); border-radius:10px; padding:5px 10px; transition:all 0.4s; }
-    .wsp-num { font-family:'DM Mono',monospace; font-size:17px; font-weight:500; color:var(--water); line-height:1; transition:color 0.4s; }
-    .wsp-lbl { font-family:'DM Mono',monospace; font-size:8px; color:rgba(71,184,255,0.5); text-transform:uppercase; letter-spacing:1px; line-height:1.4; }
-
-    /* QUICK ADD */
-    .water-quick { display:flex; gap:8px; }
-    .wq-btn { flex:1; height:44px; background:var(--bg2); border:1px solid var(--border); border-radius:12px; color:var(--water); font-family:'DM Mono',monospace; font-size:12px; font-weight:500; letter-spacing:0.5px; cursor:pointer; transition:all 0.12s; }
-    .wq-btn:active { transform:scale(0.94); background:rgba(71,184,255,0.09); border-color:rgba(71,184,255,0.28); }
-
-    /* INPUT BLOCK */
-    .input-block { display:flex; flex-direction:column; gap:8px; }
-    .manual-area { display:flex; gap:8px; }
-    .manual-input { flex:1; background:var(--bg2); border:1px solid var(--border); border-radius:12px; padding:14px 16px; color:var(--text); font-family:'DM Mono',monospace; font-size:13px; outline:none; transition:border-color 0.2s; }
-    .manual-input::placeholder { color:var(--muted); }
-    .manual-input:focus { border-color:var(--accent); }
-    .manual-submit { background:var(--bg3); border:1px solid var(--border); border-radius:12px; padding:0 18px; color:var(--accent); font-family:'Syne',sans-serif; font-size:13px; font-weight:700; cursor:pointer; transition:all 0.15s; white-space:nowrap; }
-    .manual-submit:active { transform:scale(0.95); }
-    .voice-btn { width:100%; height:64px; background:var(--accent); border:none; border-radius:var(--radius); display:flex; align-items:center; justify-content:center; gap:12px; cursor:pointer; font-family:'Syne',sans-serif; font-size:15px; font-weight:700; color:#0a0a0a; letter-spacing:0.5px; transition:all 0.2s; }
-    .voice-btn.listening { background:var(--red); color:white; animation:pulse 1s ease infinite; }
-    @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(255,92,92,0.4)} 50%{box-shadow:0 0 0 12px rgba(255,92,92,0)} }
-    .voice-btn:active { transform:scale(0.97); }
-    .mic-icon { font-size:20px; }
-    .voice-status { text-align:center; font-family:'DM Mono',monospace; font-size:11px; color:var(--muted); min-height:16px; }
+    /* WATER */
+    .water { padding:16px 16px 14px; }
+    .water-head { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; }
+    .label { font-size:13px; font-weight:700; color:var(--water); display:flex; align-items:center; gap:6px; }
+    .water-val { font-size:15px; color:var(--muted); margin-top:4px; font-weight:500; }
+    .water-val b { font-family:var(--font-round); font-size:24px; font-weight:800; color:var(--text); letter-spacing:-0.02em; }
+    .streak { display:flex; align-items:center; gap:6px; background:var(--water-soft); border-radius:999px; padding:6px 11px 6px 9px; font-size:13px; font-weight:700; color:var(--water); transition:all .3s; }
+    .streak.gold { background:rgba(217,154,30,0.15); color:var(--gold); }
+    .streak .streak-lbl { font-weight:500; opacity:.8; }
+    .bar { position:relative; height:10px; background:var(--water-soft); border-radius:999px; }
+    .bar-fill { position:absolute; left:0; top:0; bottom:0; width:0; background:var(--water); border-radius:999px; transition:width .8s cubic-bezier(.22,1,.36,1); max-width:100%; }
+    .bar-pace { position:absolute; top:-4px; bottom:-4px; width:3px; margin-left:-1.5px; border-radius:2px; background:var(--text); opacity:.35; transition:left .6s; }
+    .bar-pace[hidden] { display:none; }
+    .water-note { font-size:13px; color:var(--muted); margin-top:10px; line-height:1.35; }
+    .water-note.behind { color:var(--text); }
+    .water-note b { color:var(--water); font-weight:700; }
+    .water-btns { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
+    .wbtn { height:52px; border-radius:14px; background:var(--water-soft); color:var(--water); display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.15; transition:transform .12s, background .2s; }
+    .wbtn:active { transform:scale(0.94); }
+    .wbtn b { font-size:15px; font-weight:800; }
+    .wbtn span { font-size:11px; font-weight:600; opacity:.75; }
+    .wbtn.suggest { background:var(--water); color:#fff; }
+    .water-foot { display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-top:12px; font-weight:500; }
+    .water-foot .met { color:var(--water); }
 
     /* LOG */
-    .section-label { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:3px; text-transform:uppercase; color:var(--muted); padding:0 2px; }
-    .log-list { display:flex; flex-direction:column; gap:8px; }
-    .log-item { background:var(--bg2); border:1px solid var(--border); border-radius:12px; padding:12px 16px; display:flex; justify-content:space-between; align-items:center; animation:slideIn 0.28s ease; }
-    @keyframes slideIn { from{opacity:0;transform:translateY(-7px)} to{opacity:1;transform:translateY(0)} }
-    .log-time { font-family:'DM Mono',monospace; font-size:10px; color:var(--muted); margin-bottom:3px; }
-    .log-desc { font-size:13px; font-weight:600; }
-    .log-right { display:flex; align-items:center; gap:10px; }
-    .log-vals { text-align:right; }
-    .log-cal { font-size:14px; font-weight:700; color:var(--accent); }
-    .log-prot { font-family:'DM Mono',monospace; font-size:10px; color:var(--accent2); }
-    .log-delete { background:none; border:none; color:var(--muted); font-size:16px; cursor:pointer; padding:4px; border-radius:6px; transition:color 0.2s; }
-    .log-delete:active { color:var(--red); }
-    .empty-log { text-align:center; padding:32px 0; color:var(--muted); font-family:'DM Mono',monospace; font-size:12px; letter-spacing:1px; }
+    .section-head { display:flex; justify-content:space-between; align-items:baseline; padding:10px 4px 0; }
+    .section-head h2 { font-family:var(--font-display); font-size:22px; font-weight:800; letter-spacing:-0.02em; }
+    .section-head span { font-size:13px; color:var(--muted); font-weight:500; }
+    .log { overflow:hidden; }
+    .row { display:flex; align-items:center; gap:12px; padding:12px 8px 12px 16px; position:relative; animation:rowIn .3s ease; }
+    .row + .row::before { content:''; position:absolute; top:0; left:16px; right:0; height:1px; background:var(--line); transform:scaleY(.5); transform-origin:top; }
+    @keyframes rowIn { from{opacity:0;transform:translateY(-6px)} to{opacity:1;transform:none} }
+    .row-main { flex:1; min-width:0; }
+    .row-title { font-size:15px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .row-time { font-size:12px; color:var(--muted); margin-top:2px; }
+    .row-vals { text-align:right; font-size:13px; font-weight:700; line-height:1.35; }
+    .v-cal { color:var(--cal); } .v-prot { color:var(--prot); } .v-water { color:var(--water); }
+    .del { width:36px; height:36px; border-radius:50%; display:grid; place-items:center; color:var(--soft); flex-shrink:0; }
+    .del:active { color:var(--red); background:var(--card2); }
+    .del svg { width:16px; height:16px; }
+    .empty { padding:28px 16px; text-align:center; color:var(--muted); font-size:14px; line-height:1.5; }
 
     /* TOAST */
-    .toast { position:fixed; bottom:32px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--bg3); border:1px solid var(--border); border-radius:12px; padding:12px 20px; font-family:'DM Mono',monospace; font-size:12px; color:var(--text); opacity:0; transition:all 0.3s; pointer-events:none; white-space:nowrap; z-index:100; }
-    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+    .toast { position:fixed; left:50%; bottom:calc(env(safe-area-inset-bottom, 0px) + 20px); transform:translate(-50%, 20px); background:var(--btn); color:var(--btn-text); border-radius:16px; padding:12px 16px; font-size:14px; font-weight:600; opacity:0; transition:all .3s cubic-bezier(.22,1,.36,1); pointer-events:none; z-index:100; display:flex; gap:14px; align-items:center; max-width:calc(100vw - 32px); box-shadow:0 10px 30px rgba(0,0,0,.25); }
+    .toast.show { opacity:1; transform:translate(-50%, 0); pointer-events:auto; }
+    .toast button { color:var(--cal); font-weight:800; }
 
-    /* SETTINGS MODAL */
-    .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.8); z-index:200; display:none; align-items:flex-end; }
-    .modal-overlay.open { display:flex; }
-    .modal { background:var(--bg2); border:1px solid var(--border); border-radius:24px 24px 0 0; padding:24px; width:100%; max-height:80vh; overflow-y:auto; animation:slideUp 0.3s ease; }
-    @keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
-    .modal-title { font-size:20px; font-weight:800; margin-bottom:20px; }
-    .modal-section { margin-bottom:20px; }
-    .modal-label { font-family:'DM Mono',monospace; font-size:10px; letter-spacing:2px; text-transform:uppercase; color:var(--muted); margin-bottom:8px; }
-    .goal-row { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
-    .goal-input { flex:1; background:var(--bg3); border:1px solid var(--border); border-radius:10px; padding:12px 14px; color:var(--text); font-family:'DM Mono',monospace; font-size:14px; outline:none; }
-    .goal-input:focus { border-color:var(--accent); }
-    .goal-label-text { font-size:13px; color:var(--muted); width:80px; }
-    .modal-btn { width:100%; padding:16px; border-radius:12px; border:none; font-family:'Syne',sans-serif; font-size:15px; font-weight:700; cursor:pointer; margin-bottom:10px; }
-    .modal-btn-primary { background:var(--accent); color:#0a0a0a; }
-    .modal-btn-danger { background:var(--bg3); color:var(--red); border:1px solid var(--border); }
+    /* SETTINGS SHEET */
+    .sheet-wrap { position:fixed; inset:0; z-index:200; visibility:hidden; }
+    .sheet-wrap.open { visibility:visible; }
+    .backdrop { position:absolute; inset:0; background:rgba(0,0,0,.4); opacity:0; transition:opacity .3s; }
+    .sheet-wrap.open .backdrop { opacity:1; }
+    .sheet { position:absolute; left:0; right:0; bottom:0; max-width:440px; margin:0 auto; background:var(--bg); border-radius:24px 24px 0 0; padding:10px 16px calc(env(safe-area-inset-bottom, 0px) + 20px); transform:translateY(100%); transition:transform .35s cubic-bezier(.22,1,.36,1); max-height:88dvh; overflow-y:auto; }
+    .sheet-wrap.open .sheet { transform:none; }
+    .grabber { width:36px; height:5px; border-radius:3px; background:var(--soft); margin:0 auto 14px; }
+    .sheet h3 { font-family:var(--font-display); font-size:22px; font-weight:800; letter-spacing:-0.02em; margin:0 4px 14px; }
+    .group-label { font-size:13px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin:16px 16px 6px; font-weight:500; }
+    .group { background:var(--card); border-radius:14px; overflow:hidden; }
+    .field { display:flex; align-items:center; padding:0 16px; height:50px; position:relative; }
+    .field + .field::before { content:''; position:absolute; top:0; left:16px; right:0; height:1px; background:var(--line); transform:scaleY(.5); }
+    .field label { flex:1; font-size:16px; display:flex; align-items:center; gap:8px; }
+    .field input { width:90px; text-align:right; background:none; border:none; outline:none; font-size:16px; font-weight:600; color:var(--text); }
+    .field .unit { width:36px; text-align:left; padding-left:6px; color:var(--muted); font-size:15px; }
+    .field-btn { width:100%; height:50px; padding:0 16px; text-align:left; font-size:16px; position:relative; }
+    .field-btn + .field-btn::before { content:''; position:absolute; top:0; left:16px; right:0; height:1px; background:var(--line); transform:scaleY(.5); }
+    .field-btn.blue { color:var(--water); } .field-btn.red { color:var(--red); }
+    .sheet .btn-primary { width:100%; margin-top:20px; height:52px; font-size:16px; }
+    .footnote { font-size:12px; color:var(--muted); margin:8px 16px 0; line-height:1.4; }
 
-    /* CELEBRATION OVERLAY */
-    .cel-overlay {
-      position:fixed; top:0; left:0;
-      width:100vw; height:100dvh;
-      z-index:9999; background:#04101c;
-      display:flex; flex-direction:column;
-      align-items:center; justify-content:center;
-      opacity:0; pointer-events:none;
-      transition:opacity 0.65s ease;
-      overflow:hidden; cursor:pointer;
-      padding: env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+    /* CELEBRATION */
+    .cel { position:fixed; inset:0; z-index:9999; background:#04101c; display:flex; align-items:center; justify-content:center; opacity:0; pointer-events:none; transition:opacity .6s ease; overflow:hidden; }
+    .cel.active { opacity:1; pointer-events:all; }
+    .cel-glow { position:absolute; inset:0; background:radial-gradient(circle at 50% 44%, rgba(74,163,255,.28) 0%, rgba(4,16,40,.7) 55%, transparent 72%); animation:celGlow 3.5s ease-in-out infinite; }
+    @keyframes celGlow { 0%,100%{transform:scale(1);opacity:.75} 50%{transform:scale(1.1);opacity:1} }
+    .cel-ring { position:absolute; left:50%; top:44%; width:120px; height:120px; margin:-60px 0 0 -60px; border-radius:50%; border:1.5px solid rgba(74,163,255,.22); animation:celRing 3.2s ease-out infinite; }
+    .cel-ring.r2 { animation-delay:1.07s; } .cel-ring.r3 { animation-delay:2.14s; }
+    @keyframes celRing { 0%{transform:scale(.5);opacity:1} 100%{transform:scale(8);opacity:0} }
+    .cel-content { position:relative; z-index:2; text-align:center; padding:0 24px; color:#fff; }
+    .cel-drop { font-size:64px; filter:drop-shadow(0 0 28px rgba(74,163,255,.7)); }
+    .cel-main { font-family:var(--font-display); font-size:min(52px, 13vw); font-weight:900; letter-spacing:-0.03em; margin-top:8px; text-shadow:0 0 50px rgba(74,163,255,.45); }
+    .cel-sub { font-size:13px; color:rgba(140,200,255,.9); letter-spacing:.3em; text-transform:uppercase; margin-top:8px; font-weight:600; }
+    .cel-streak { font-size:15px; color:rgba(255,255,255,.6); margin-top:14px; font-weight:500; }
+    .cel-dismiss { font-size:12px; color:rgba(255,255,255,.3); margin-top:40px; letter-spacing:.15em; text-transform:uppercase; }
+    .cel.active .cel-drop { animation:pop .65s cubic-bezier(.34,1.56,.64,1) both; }
+    .cel.active .cel-main { animation:up .5s .12s cubic-bezier(.34,1.56,.64,1) both; }
+    .cel.active .cel-sub { animation:up .5s .28s both; }
+    .cel.active .cel-streak { animation:up .5s .44s both; }
+    .cel.active .cel-dismiss { animation:up .5s .85s both; }
+    @keyframes pop { from{transform:scale(.15) translateY(-28px);opacity:0} to{transform:none;opacity:1} }
+    @keyframes up { from{transform:translateY(22px);opacity:0} to{transform:none;opacity:1} }
+    @keyframes fall { 0%{transform:translateY(0) rotate(0);opacity:1} 75%{opacity:.7} 100%{transform:translateY(112vh) rotate(var(--rot,400deg)) scale(.3);opacity:0} }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; }
     }
-    .cel-overlay.active { opacity:1; pointer-events:all; }
-    .cel-glow { position:absolute; inset:0; background:radial-gradient(circle at 50% 44%,rgba(71,184,255,0.22) 0%,rgba(4,16,40,0.7) 55%,transparent 70%); animation:celGlow 3.5s ease-in-out infinite; }
-    @keyframes celGlow { 0%,100%{transform:scale(1);opacity:0.75} 50%{transform:scale(1.1);opacity:1} }
-    .cel-ring { position:absolute; left:50%; top:42%; width:120px; height:120px; margin:-60px 0 0 -60px; border-radius:50%; border:1.5px solid rgba(71,184,255,0.2); animation:celRing 3.2s ease-out infinite; }
-    .cel-ring:nth-child(3) { animation-delay:1.07s; border-color:rgba(71,184,255,0.12); }
-    .cel-ring:nth-child(4) { animation-delay:2.14s; border-color:rgba(71,184,255,0.06); }
-    @keyframes celRing { 0%{transform:scale(0.5);opacity:1} 100%{transform:scale(8);opacity:0} }
-    .cel-content { display:flex; flex-direction:column; align-items:center; gap:6px; position:relative; z-index:5; text-align:center; padding:0 24px; width:100%; }
-    .cel-drop { font-size:min(64px,16vw); line-height:1; margin-bottom:6px; animation:celDropIn 0.65s cubic-bezier(0.34,1.56,0.64,1) both; filter:drop-shadow(0 0 28px rgba(71,184,255,0.7)); }
-    @keyframes celDropIn { from{transform:scale(0.15) translateY(-28px);opacity:0} to{transform:scale(1) translateY(0);opacity:1} }
-    .cel-main { font-family:'Syne',sans-serif; font-size:min(52px,12.5vw); font-weight:800; color:#fff; letter-spacing:-0.03em; line-height:1; text-shadow:0 0 50px rgba(71,184,255,0.45),0 2px 16px rgba(0,0,0,0.5); animation:celUp 0.5s 0.12s cubic-bezier(0.34,1.56,0.64,1) both; }
-    .cel-sub { font-family:'DM Mono',monospace; font-size:min(12px,3vw); color:rgba(71,184,255,0.85); letter-spacing:4px; text-transform:uppercase; animation:celUp 0.5s 0.28s both; }
-    .cel-streak { font-family:'DM Mono',monospace; font-size:min(11px,3vw); color:rgba(255,255,255,0.38); letter-spacing:1px; margin-top:2px; animation:celUp 0.5s 0.44s both; }
-    .cel-dismiss { font-family:'DM Mono',monospace; font-size:10px; color:rgba(255,255,255,0.18); letter-spacing:2.5px; text-transform:uppercase; margin-top:36px; animation:celUp 0.5s 0.85s both; }
-    @keyframes celUp { from{transform:translateY(22px);opacity:0} to{transform:translateY(0);opacity:1} }
-    @keyframes particleFall { 0%{transform:translateY(0) rotate(0deg) scale(1);opacity:1} 75%{opacity:0.7} 100%{transform:translateY(112vh) rotate(var(--rot,400deg)) scale(0.3);opacity:0} }
   </style>
 </head>
 <body>
 
-<div class="cel-overlay" id="celOverlay" onclick="dismissCelebration()">
+<div class="cel" id="celOverlay" onclick="dismissCelebration()">
   <div class="cel-glow"></div>
-  <div class="cel-ring"></div>
-  <div class="cel-ring"></div>
-  <div class="cel-ring"></div>
+  <div class="cel-ring"></div><div class="cel-ring r2"></div><div class="cel-ring r3"></div>
   <div class="cel-content">
     <div class="cel-drop">💧</div>
     <div class="cel-main">HYDRATED</div>
@@ -158,477 +209,536 @@
     <div class="cel-streak" id="celStreakText"></div>
     <div class="cel-dismiss">tap to close</div>
   </div>
-  <audio id="celAudio" preload="auto">
-    <source src="asaDiVaarClip.m4a" type="audio/mp4">
-  </audio>
 </div>
+<audio id="celAudio" preload="auto" playsinline src="asaDiVaarClip.m4a"></audio>
 
 <div class="app">
-  <div class="header">
-    <div class="header-left">
-      <h1>Track.</h1>
-      <div class="date-label" id="dateLabel"></div>
+  <header class="top">
+    <div>
+      <div class="eyebrow" id="dateLabel"></div>
+      <h1>Track<span>.</span></h1>
     </div>
-    <button class="settings-btn" onclick="openSettings()">⚙️</button>
-  </div>
-
-  <div class="scroll-area">
-
-    <!-- Calories -->
-    <div class="metric-card" style="--accent-color:#e8ff47">
-      <div class="metric-top"><span class="metric-name">Calories</span><span class="metric-emoji">🔥</span></div>
-      <div class="metric-values">
-        <span class="metric-current" id="calCurrent">0</span><span class="metric-sep">/</span>
-        <span class="metric-goal" id="calGoal">3200</span><span class="metric-unit">kcal</span>
-      </div>
-      <div class="progress-track"><div class="progress-fill" id="calBar" style="width:0%"></div></div>
-      <div class="progress-pct" id="calPct">0%</div>
-    </div>
-
-    <!-- Protein -->
-    <div class="metric-card" style="--accent-color:#47ffc8">
-      <div class="metric-top"><span class="metric-name">Protein</span><span class="metric-emoji">💪</span></div>
-      <div class="metric-values">
-        <span class="metric-current" id="protCurrent">0</span><span class="metric-sep">/</span>
-        <span class="metric-goal" id="protGoal">190</span><span class="metric-unit">g</span>
-      </div>
-      <div class="progress-track"><div class="progress-fill" id="protBar" style="width:0%"></div></div>
-      <div class="progress-pct" id="protPct">0%</div>
-    </div>
-
-    <!-- Water — horizontal bar, same card style -->
-    <div class="metric-card" style="--accent-color:#47b8ff">
-      <div class="metric-top">
-        <span class="metric-name">Water</span>
-        <div class="water-streak-pill" id="wPill">
-          <span class="wsp-num" id="wStreakNum">0</span>
-          <span class="wsp-lbl">day<br>streak</span>
-        </div>
-      </div>
-      <div class="metric-values">
-        <span class="metric-current" id="cupNum">0</span><span class="metric-sep">/</span>
-        <span class="metric-goal" id="waterGoalDisplay">110</span><span class="metric-unit">oz</span>
-      </div>
-      <div class="progress-track"><div class="progress-fill" id="waterBar" style="width:0%;background:#47b8ff;transition:width 0.5s cubic-bezier(0.34,1.56,0.64,1)"></div></div>
-      <div class="water-meta">
-        <span class="water-streak-label" id="wStreakTitle">Getting started</span>
-        <span class="water-yesterday-label" id="wYesterday"></span>
-      </div>
-    </div>
-
-    <!-- Quick add water -->
-    <div class="water-quick">
-      <button class="wq-btn" onclick="addWater(8)">+8 oz</button>
-      <button class="wq-btn" onclick="addWater(16)">+16 oz</button>
-      <button class="wq-btn" onclick="addWater(32)">+32 oz</button>
-    </div>
-
-    <!-- Voice button — right below water -->
-    <button class="voice-btn" id="voiceBtn" onclick="toggleVoice()">
-      <span class="mic-icon">🎙</span>
-      <span id="voiceBtnText">Hold to Speak</span>
+    <button class="icon-btn" onclick="openSettings()" aria-label="Settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     </button>
-    <div class="voice-status" id="voiceStatus"></div>
+  </header>
 
-    <!-- Manual text input -->
-    <div class="manual-area">
-      <input class="manual-input" id="manualInput" placeholder="500 cal, 40g protein, 16 oz" />
-      <button class="manual-submit" onclick="parseManual()">Add</button>
+  <!-- Calories + protein -->
+  <section class="card hero">
+    <div class="metric" onclick="openSettings('settingCal')">
+      <div class="ring">
+        <svg viewBox="0 0 120 120"><circle class="bg-cal" cx="60" cy="60" r="52"/><circle class="fg fg-cal" id="calArc" cx="60" cy="60" r="52"/></svg>
+        <div class="ring-center"><div class="ring-num num" id="calCurrent">0</div><div class="ring-of num">of <span id="calGoal">3200</span></div></div>
+      </div>
+      <div class="metric-label"><span class="dot" style="background:var(--cal)"></span>Calories</div>
+      <div class="metric-left num" id="calLeft"></div>
     </div>
+    <div class="metric" onclick="openSettings('settingProt')">
+      <div class="ring">
+        <svg viewBox="0 0 120 120"><circle class="bg-prot" cx="60" cy="60" r="52"/><circle class="fg fg-prot" id="protArc" cx="60" cy="60" r="52"/></svg>
+        <div class="ring-center"><div class="ring-num num" id="protCurrent">0</div><div class="ring-of num">of <span id="protGoal">190</span>g</div></div>
+      </div>
+      <div class="metric-label"><span class="dot" style="background:var(--prot)"></span>Protein</div>
+      <div class="metric-left num" id="protLeft"></div>
+    </div>
+  </section>
 
-    <!-- Log -->
-    <div class="section-label">Today's Log</div>
-    <div class="log-list" id="logList"><div class="empty-log">no entries yet</div></div>
+  <!-- Add food -->
+  <section class="card add">
+    <div class="input-row">
+      <input class="text-input" id="manualInput" placeholder="Chicken bowl 650 cal 45g protein" autocomplete="off" enterkeyhint="done" />
+      <button class="icon-btn mic" id="micBtn" onclick="toggleVoice()" aria-label="Speak">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><path d="M12 17v5"/></svg>
+      </button>
+      <button class="btn-primary" onclick="parseManual()">Add</button>
+    </div>
+    <div class="hint" id="voiceStatus"></div>
+    <div class="chips" id="recentChips"></div>
+  </section>
 
-  </div>
+  <!-- Water -->
+  <section class="card water">
+    <div class="water-head">
+      <div>
+        <div class="label">💧 Water</div>
+        <div class="water-val num"><b id="cupNum">0</b> / <span id="waterGoalDisplay" onclick="openSettings('settingWater')">110</span> oz</div>
+      </div>
+      <div class="streak" id="wPill"><span>🔥</span><span class="num" id="wStreakNum">0</span><span class="streak-lbl">day streak</span></div>
+    </div>
+    <div class="bar"><div class="bar-fill" id="waterBar"></div><div class="bar-pace" id="waterPace" hidden></div></div>
+    <div class="water-note" id="waterNote"></div>
+    <div class="water-btns">
+      <button class="wbtn" id="w8" onclick="addWater(8)"><b>+8</b><span>glass</span></button>
+      <button class="wbtn" id="w16" onclick="addWater(16)"><b>+16</b><span>bottle</span></button>
+      <button class="wbtn" id="w32" onclick="addWater(32)"><b>+32</b><span>big bottle</span></button>
+    </div>
+    <div class="water-foot"><span id="wStreakTitle"></span><span id="wYesterday" class="num"></span></div>
+  </section>
+
+  <!-- Log -->
+  <div class="section-head"><h2>Today</h2><span id="logCount"></span></div>
+  <section class="card log" id="logList"></section>
 </div>
 
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast"><span id="toastMsg"></span><button id="toastAction" hidden></button></div>
 
-<div class="modal-overlay" id="modalOverlay" onclick="closeSettingsOutside(event)">
-  <div class="modal">
-    <div class="modal-title">Settings</div>
-    <div class="modal-section">
-      <div class="modal-label">Daily Goals</div>
-      <div class="goal-row">
-        <span class="goal-label-text">Calories</span>
-        <input class="goal-input" id="settingCal" type="number" placeholder="3200" />
-        <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--muted)">kcal</span>
-      </div>
-      <div class="goal-row">
-        <span class="goal-label-text">Protein</span>
-        <input class="goal-input" id="settingProt" type="number" placeholder="190" />
-        <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--muted)">g</span>
-      </div>
-      <div class="goal-row">
-        <span class="goal-label-text">Water</span>
-        <input class="goal-input" id="settingWater" type="number" placeholder="110" />
-        <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--muted)">oz</span>
-      </div>
+<div class="sheet-wrap" id="sheet">
+  <div class="backdrop" onclick="closeSettings()"></div>
+  <div class="sheet">
+    <div class="grabber"></div>
+    <h3>Settings</h3>
+    <div class="group-label">Daily goals</div>
+    <div class="group">
+      <div class="field"><label for="settingCal"><span class="dot" style="background:var(--cal)"></span>Calories</label><input id="settingCal" type="number" inputmode="numeric" /><span class="unit">kcal</span></div>
+      <div class="field"><label for="settingProt"><span class="dot" style="background:var(--prot)"></span>Protein</label><input id="settingProt" type="number" inputmode="numeric" /><span class="unit">g</span></div>
+      <div class="field"><label for="settingWater"><span class="dot" style="background:var(--water)"></span>Water</label><input id="settingWater" type="number" inputmode="numeric" /><span class="unit">oz</span></div>
     </div>
-    <button class="modal-btn modal-btn-primary" onclick="saveSettings()">Save Goals</button>
-    <button class="modal-btn modal-btn-danger" onclick="resetDay()">Reset Today</button>
-    <button class="modal-btn" style="background:var(--bg3);border:1px solid var(--border);color:var(--muted)" onclick="closeSettings()">Cancel</button>
+    <div class="group-label">Sound</div>
+    <div class="group">
+      <button class="field-btn blue" onclick="testCelebration()">Test goal celebration 🎵</button>
+    </div>
+    <p class="footnote">If you hear nothing, check the volume buttons. On older iOS versions the silent switch can also mute it.</p>
+    <div class="group-label">Today</div>
+    <div class="group">
+      <button class="field-btn red" onclick="resetDay()">Reset today's log</button>
+    </div>
+    <button class="btn-primary" onclick="saveSettings()">Save</button>
   </div>
 </div>
 
 <script>
-// ── STATE ──
-var state = {
-  goals:{cal:3200,prot:190,water:110},
-  totals:{cal:0,prot:0,water:0},
+// ───────── STATE ─────────
+// Same storage key and shape as the original app, so existing data carries over.
+var DEFAULTS = {
+  goals:{cal:3200, prot:190, water:110},
+  totals:{cal:0, prot:0, water:0},
   log:[],
   lastReset:new Date().toISOString(),
   waterStreak:0,
   waterYesterday:null,
   waterYesterdayGoal:null,
   halfwaySoundPlayed:false,
-  celebrationShownToday:false
+  celebrationShownToday:false,
+  lastWaterAt:null,
+  lastNudgeAt:null,
+  recent:[]
 };
+var state = JSON.parse(JSON.stringify(DEFAULTS));
 
 function loadState() {
-  var saved = localStorage.getItem('trackState');
-  if (!saved) return;
   try {
-    var p = JSON.parse(saved);
-    state = Object.assign({waterStreak:0,waterYesterday:null,waterYesterdayGoal:null,halfwaySoundPlayed:false,celebrationShownToday:false}, p);
-  } catch(e) { return; }
-  var now = new Date(), cutoff = new Date(now);
-  if (now.getHours() < 2) cutoff.setDate(cutoff.getDate()-1);
-  cutoff.setHours(2,0,0,0);
-  if (new Date(state.lastReset) < cutoff) {
-    state.waterYesterday     = state.totals.water;
-    state.waterYesterdayGoal = state.goals.water;
-    state.waterStreak = (state.totals.water >= state.goals.water) ? (state.waterStreak||0)+1 : 0;
-    state.totals = {cal:0,prot:0,water:0};
-    state.log = [];
-    state.halfwaySoundPlayed = false;
-    state.celebrationShownToday = false;
-    state.lastReset = new Date().toISOString();
-    saveState();
-  }
+    var saved = localStorage.getItem('trackState');
+    if (saved) {
+      var p = JSON.parse(saved);
+      state = Object.assign({}, JSON.parse(JSON.stringify(DEFAULTS)), p);
+      state.goals = Object.assign({}, DEFAULTS.goals, p.goals);
+      state.totals = Object.assign({}, DEFAULTS.totals, p.totals);
+      if (!Array.isArray(state.log)) state.log = [];
+      if (!Array.isArray(state.recent)) state.recent = [];
+    }
+  } catch (e) {}
+  checkRollover();
 }
-function saveState() { localStorage.setItem('trackState', JSON.stringify(state)); }
+function saveState() { try { localStorage.setItem('trackState', JSON.stringify(state)); } catch (e) {} }
 
-// ── RENDER ──
+// A "day" runs 2am → 2am, same as before.
+function dayStart(d) { var x = new Date(d.getTime() - 2*3600e3); x.setHours(0,0,0,0); return x; }
+function checkRollover() {
+  var gap = Math.round((dayStart(new Date()) - dayStart(new Date(state.lastReset))) / 864e5);
+  if (gap <= 0) return false;
+  var met = state.totals.water >= state.goals.water;
+  if (gap === 1) {
+    state.waterYesterday = state.totals.water;
+    state.waterStreak = met ? (state.waterStreak||0) + 1 : 0;
+  } else {
+    // Skipped at least one whole day → streak is broken.
+    state.waterYesterday = 0;
+    state.waterStreak = 0;
+  }
+  state.waterYesterdayGoal = state.goals.water;
+  state.totals = {cal:0, prot:0, water:0};
+  state.log = [];
+  state.halfwaySoundPlayed = false;
+  state.celebrationShownToday = false;
+  state.lastReset = new Date().toISOString();
+  saveState();
+  return true;
+}
+function displayStreak() { return (state.waterStreak||0) + (state.totals.water >= state.goals.water ? 1 : 0); }
+
+// ───────── HELPERS ─────────
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function fmt(n) { return Math.round(n).toLocaleString('en-US'); }
+function nowTime() { return new Date().toLocaleTimeString('en-US', {hour:'numeric', minute:'2-digit'}); }
+var CIRC = 2 * Math.PI * 52;
+function setRing(el, frac) {
+  el.style.strokeDasharray = CIRC;
+  el.style.strokeDashoffset = CIRC * (1 - Math.max(0, Math.min(1, frac)));
+}
+
+// ───────── RENDER ─────────
 function render() {
-  document.getElementById('dateLabel').textContent = new Date().toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'});
+  $('dateLabel').textContent = new Date().toLocaleDateString('en-US', {weekday:'long', month:'short', day:'numeric'});
 
-  document.getElementById('calCurrent').textContent = state.totals.cal;
-  document.getElementById('calGoal').textContent = state.goals.cal;
-  var cp = Math.min(100,Math.round(state.totals.cal/state.goals.cal*100));
-  document.getElementById('calBar').style.width = cp+'%';
-  document.getElementById('calPct').textContent = cp+'%';
+  var g = state.goals, t = state.totals;
+  $('calCurrent').textContent = fmt(t.cal);
+  $('calGoal').textContent = fmt(g.cal);
+  setRing($('calArc'), t.cal / g.cal);
+  var calLeft = g.cal - t.cal;
+  $('calLeft').textContent = calLeft > 0 ? fmt(calLeft) + ' left' : (calLeft === 0 ? 'Goal hit ✓' : fmt(-calLeft) + ' over');
+  $('calLeft').className = 'metric-left num' + (calLeft <= 0 ? ' done' : '');
 
-  document.getElementById('protCurrent').textContent = state.totals.prot;
-  document.getElementById('protGoal').textContent = state.goals.prot;
-  var pp = Math.min(100,Math.round(state.totals.prot/state.goals.prot*100));
-  document.getElementById('protBar').style.width = pp+'%';
-  document.getElementById('protPct').textContent = pp+'%';
+  $('protCurrent').textContent = fmt(t.prot);
+  $('protGoal').textContent = fmt(g.prot);
+  setRing($('protArc'), t.prot / g.prot);
+  var protLeft = g.prot - t.prot;
+  $('protLeft').textContent = protLeft > 0 ? fmt(protLeft) + 'g left' : 'Goal hit ✓';
+  $('protLeft').className = 'metric-left num' + (protLeft <= 0 ? ' done' : '');
 
   renderWater();
+  renderLog();
+  renderRecent();
+}
 
-  var ll = document.getElementById('logList');
-  if (!state.log.length) {
-    ll.innerHTML = '<div class="empty-log">no entries yet</div>';
-  } else {
-    ll.innerHTML = state.log.slice().reverse().map(function(item,i){
-      var idx = state.log.length-1-i;
-      return '<div class="log-item"><div><div class="log-time">'+item.time+'</div><div class="log-desc">'+item.desc+'</div></div>'+
-        '<div class="log-right"><div class="log-vals">'+
-        (item.cal  ? '<div class="log-cal">'+item.cal+' kcal</div>' : '')+
-        (item.prot ? '<div class="log-prot">'+item.prot+'g protein</div>' : '')+
-        (item.water? '<div class="log-prot" style="color:#47b8ff">'+item.water+' oz</div>' : '')+
-        '</div><button class="log-delete" onclick="deleteEntry('+idx+')">✕</button></div></div>';
-    }).join('');
-  }
+// Where you "should" be: goal spread evenly from 8am to 9pm.
+function expectedWater() {
+  var n = new Date(), h = n.getHours() + n.getMinutes()/60;
+  if (h < 2) h += 24; // still "today" until 2am
+  var f = (h - 8) / (21 - 8);
+  return Math.round(state.goals.water * Math.max(0, Math.min(1, f)));
+}
+function hoursSinceWater() {
+  if (!state.lastWaterAt) return null;
+  var t = new Date(state.lastWaterAt);
+  if (t < dayStart(new Date())) return null;
+  return (Date.now() - t.getTime()) / 3600e3;
 }
 
 function renderWater() {
   var cur = state.totals.water, goal = state.goals.water;
-  var pct = Math.min(100, Math.round(cur/goal*100));
+  $('cupNum').textContent = fmt(cur);
+  $('waterGoalDisplay').textContent = fmt(goal);
+  $('waterBar').style.width = Math.min(100, cur/goal*100) + '%';
 
-  document.getElementById('cupNum').textContent = cur;
-  document.getElementById('waterGoalDisplay').textContent = goal;
-  document.getElementById('waterBar').style.width = pct+'%';
+  var exp = expectedWater(), pace = $('waterPace');
+  if (exp > 0 && cur < goal) { pace.hidden = false; pace.style.left = Math.min(100, exp/goal*100) + '%'; }
+  else pace.hidden = true;
 
-  var s = state.waterStreak||0;
-  document.getElementById('wStreakNum').textContent = s;
-
-  var title = 'Getting started';
-  if      (s>=60) title = 'Unbreakable 🌊';
-  else if (s>=30) title = 'Hydration king';
-  else if (s>=14) title = 'Locked in 💧';
-  else if (s>= 7) title = 'Consistent';
-  document.getElementById('wStreakTitle').textContent = title;
-
-  var pill = document.getElementById('wPill');
-  var numSpan = document.querySelector('.wsp-num');
-  var titleEl = document.getElementById('wStreakTitle');
-  if (s >= 30) {
-    pill.style.background='rgba(200,160,60,0.1)'; pill.style.borderColor='rgba(200,160,60,0.3)';
-    numSpan.style.color='#c8a03c'; titleEl.style.color='#c8a03c';
+  // Note + suggested button
+  var note = $('waterNote'), behind = exp - cur, left = goal - cur, since = hoursSinceWater();
+  ['w8','w16','w32'].forEach(function(id){ $(id).classList.remove('suggest'); });
+  note.classList.remove('behind');
+  if (cur >= goal) {
+    note.innerHTML = 'Goal done for today. Your future self says thanks.';
+  } else if (behind >= 8) {
+    var pick = behind >= 24 ? 32 : behind >= 12 ? 16 : 8;
+    $('w' + pick).classList.add('suggest');
+    note.classList.add('behind');
+    note.innerHTML = 'You\'re <b>' + fmt(behind) + ' oz behind</b> pace.' +
+      (since !== null && since >= 1.5 ? ' Last drink was ' + Math.floor(since) + 'h ago.' : '') +
+      ' Drink a ' + (pick === 8 ? 'glass' : pick === 16 ? 'bottle' : 'big bottle') + ' now to catch up.';
+  } else if (cur === 0 && exp === 0) {
+    note.innerHTML = 'Start the day with a glass of water. ' + fmt(goal) + ' oz to go.';
   } else {
-    pill.style.background=pill.style.borderColor=numSpan.style.color=titleEl.style.color='';
+    note.innerHTML = 'On pace · ' + fmt(left) + ' oz to go';
   }
 
-  var yd = document.getElementById('wYesterday');
-  if (state.waterYesterday!==null && state.waterYesterday!==undefined) {
-    var ydG = state.waterYesterdayGoal||goal, met = state.waterYesterday>=ydG;
-    yd.textContent = 'yday: '+state.waterYesterday+'/'+(ydG)+' oz'+(met?'  ✓':'');
-    yd.style.color = met ? 'rgba(71,184,255,0.7)' : '';
-  } else { yd.textContent=''; }
+  var s = displayStreak();
+  $('wStreakNum').textContent = s;
+  $('wPill').classList.toggle('gold', s >= 30);
+  var title = s >= 60 ? 'Unbreakable 🌊' : s >= 30 ? 'Hydration king 👑' : s >= 14 ? 'Locked in' : s >= 7 ? 'Consistent' : s >= 1 ? 'Building it' : 'Hit the goal to start a streak';
+  $('wStreakTitle').textContent = title;
+
+  var yd = $('wYesterday');
+  if (state.waterYesterday !== null && state.waterYesterday !== undefined) {
+    var ydG = state.waterYesterdayGoal || goal, met = state.waterYesterday >= ydG;
+    yd.textContent = 'Yesterday ' + state.waterYesterday + '/' + ydG + (met ? ' ✓' : '');
+    yd.className = 'num' + (met ? ' met' : '');
+  } else yd.textContent = '';
 }
 
-// ── CELEBRATION AUDIO SETUP (gain node trick for iOS timing) ──
-var celAudioCtx = null, celGainNode = null;
-
-function setupCelebrationAudio() {
-  if (celAudioCtx) return;
-  try {
-    var a = document.getElementById('celAudio');
-    celAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    var source = celAudioCtx.createMediaElementSource(a);
-    celGainNode = celAudioCtx.createGain();
-    celGainNode.gain.setValueAtTime(0, celAudioCtx.currentTime);
-    source.connect(celGainNode);
-    celGainNode.connect(celAudioCtx.destination);
-  } catch(e) { celAudioCtx = null; celGainNode = null; }
+function renderLog() {
+  var ll = $('logList'), n = state.log.length;
+  $('logCount').textContent = n ? n + (n === 1 ? ' entry' : ' entries') : '';
+  if (!n) { ll.innerHTML = '<div class="empty">Nothing logged yet.<br>Type or say something like “600 cal 40g protein”.</div>'; return; }
+  ll.innerHTML = state.log.map(function(item, idx){
+    var vals = (item.cal ? '<div class="v-cal">' + fmt(item.cal) + ' kcal</div>' : '') +
+               (item.prot ? '<div class="v-prot">' + fmt(item.prot) + 'g protein</div>' : '') +
+               (item.water ? '<div class="v-water">' + fmt(item.water) + ' oz</div>' : '');
+    return '<div class="row"><div class="row-main"><div class="row-title">' + esc(item.desc) + '</div><div class="row-time">' + esc(item.time) + '</div></div>' +
+      '<div class="row-vals num">' + vals + '</div>' +
+      '<button class="del" onclick="deleteEntry(' + idx + ')" aria-label="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
+  }).reverse().join('');
 }
 
-// ── WATER ADD SOUNDS ──
-function playWaterAddSound(oz) {
-  try {
-    var ctx = new (window.AudioContext || window.webkitAudioContext)();
-    var freq = oz <= 8 ? 440 : oz <= 16 ? 523.25 : 659.25;
-    var osc = ctx.createOscillator(), g = ctx.createGain();
-    osc.connect(g); g.connect(ctx.destination);
-    osc.type = 'sine'; osc.frequency.value = freq;
-    g.gain.setValueAtTime(0, ctx.currentTime);
-    g.gain.linearRampToValueAtTime(0.11, ctx.currentTime+0.01);
-    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+0.22);
-    osc.start(ctx.currentTime); osc.stop(ctx.currentTime+0.22);
-  } catch(e) {}
+function renderRecent() {
+  $('recentChips').innerHTML = state.recent.map(function(r, i){
+    var bits = [];
+    if (r.cal) bits.push(fmt(r.cal));
+    if (r.prot) bits.push(fmt(r.prot) + 'g');
+    return '<button class="chip" onclick="addRecent(' + i + ')">+ ' + esc(r.desc) + ' <small class="num">' + bits.join(' · ') + '</small></button>';
+  }).join('');
 }
 
-// ── SUCCESS SOUND (voice/manual parse) ──
-function playSuccessSound() {
-  try {
-    var ctx = new (window.AudioContext || window.webkitAudioContext)();
-    [[523.25,0],[659.25,0.1],[783.99,0.2]].forEach(function(pair){
-      var o=ctx.createOscillator(), g=ctx.createGain();
-      o.connect(g); g.connect(ctx.destination);
-      o.type='sine'; o.frequency.value=pair[0];
-      var t=ctx.currentTime+pair[1];
-      g.gain.setValueAtTime(0,t);
-      g.gain.linearRampToValueAtTime(0.09,t+0.02);
-      g.gain.exponentialRampToValueAtTime(0.001,t+0.32);
-      o.start(t); o.stop(t+0.32);
-    });
-  } catch(e) {}
+// ───────── AUDIO ─────────
+// One shared AudioContext (iPhones only allow a few; the old code made a new one per tap).
+var actx = null;
+function getCtx() {
+  if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
+  if (actx.state === 'suspended') actx.resume();
+  return actx;
+}
+function tone(freq, start, dur, vol) {
+  var c = getCtx(); if (!c) return;
+  var o = c.createOscillator(), g = c.createGain(), t = c.currentTime + start;
+  o.type = 'sine'; o.frequency.value = freq;
+  o.connect(g); g.connect(c.destination);
+  g.gain.setValueAtTime(0, t);
+  g.gain.linearRampToValueAtTime(vol, t + 0.015);
+  g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+  o.start(t); o.stop(t + dur + 0.05);
+}
+function playWaterAddSound(oz) { tone(oz <= 8 ? 440 : oz <= 16 ? 523.25 : 659.25, 0, 0.22, 0.11); }
+function playSuccessSound() { [[523.25,0],[659.25,0.1],[783.99,0.2]].forEach(function(p){ tone(p[0], p[1], 0.32, 0.09); }); }
+function playHalfwaySound() { tone(494, 0, 0.45, 0.11); tone(587, 0.12, 0.5, 0.11); }
+
+// The song plays through a plain <audio> element (no Web Audio routing), which
+// is what iPhones treat as "real" media. iOS only lets an element play without
+// a tap after it has played once during a tap, so we "unlock" it on first touch.
+var celebrating = false, audioUnlocked = false;
+function unlockAudio() {
+  getCtx();
+  if (audioUnlocked) return;
+  audioUnlocked = true;
+  var a = $('celAudio');
+  a.muted = true;
+  var p = a.play();
+  if (p && p.then) p.then(function(){ if (!celebrating) { a.pause(); a.currentTime = 0; } a.muted = false; })
+                   .catch(function(){ a.muted = false; audioUnlocked = false; });
+}
+document.addEventListener('touchend', unlockAudio, {passive:true});
+document.addEventListener('click', unlockAudio);
+
+function setAudioSession(type) {
+  // iOS 17+: "playback" makes the song play even when the silent switch is on.
+  try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) {}
 }
 
-// ── HALFWAY SOUND ──
-function playHalfwaySound() {
-  try {
-    var ctx = new (window.AudioContext || window.webkitAudioContext)();
-    var len = Math.floor(ctx.sampleRate*0.28);
-    var buf = ctx.createBuffer(1,len,ctx.sampleRate), d = buf.getChannelData(0);
-    for (var i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.exp(-i/(ctx.sampleRate*0.065));
-    var src=ctx.createBufferSource(); src.buffer=buf;
-    var bpf=ctx.createBiquadFilter(); bpf.type='bandpass'; bpf.frequency.value=1400; bpf.Q.value=0.7;
-    var ng=ctx.createGain(); ng.gain.setValueAtTime(0.18,ctx.currentTime); ng.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.28);
-    src.connect(bpf); bpf.connect(ng); ng.connect(ctx.destination);
-    src.start(); src.stop(ctx.currentTime+0.28);
-    [[494,0.08],[587,0.2]].forEach(function(pair){
-      var o=ctx.createOscillator(),g=ctx.createGain();
-      o.connect(g); g.connect(ctx.destination); o.type='sine'; o.frequency.value=pair[0];
-      var t=ctx.currentTime+pair[1];
-      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(0.11,t+0.02); g.gain.exponentialRampToValueAtTime(0.001,t+0.48);
-      o.start(t); o.stop(t+0.48);
-    });
-  } catch(e) {}
-}
-
-// ── ADD WATER ──
-function addWater(oz) {
-  var prev = state.totals.water, goal = state.goals.water;
-  state.totals.water += oz;
-  state.log.push({cal:0,prot:0,water:oz,desc:oz+' oz water',time:new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})});
-  saveState(); render();
-
-  playWaterAddSound(oz);
-
-  var pp = prev/goal, cp = state.totals.water/goal;
-
-  if (pp < 0.5 && cp >= 0.5 && !state.halfwaySoundPlayed) {
-    state.halfwaySoundPlayed = true; saveState();
-    setTimeout(playHalfwaySound, 200);
-    showToast('💧 Halfway — '+Math.round(goal*0.5)+' oz to go!');
-  }
-
-  if (pp < 1 && cp >= 1 && !state.celebrationShownToday) {
-    state.celebrationShownToday = true; saveState();
-    // Set up audio routing — must happen in user gesture
-    setupCelebrationAudio();
-    var a = document.getElementById('celAudio');
-    if (a) {
-      a.currentTime = 0;
-      if (celGainNode && celAudioCtx) {
-        // Mute audio now, unmute ~100ms after the screen appears (screen at 680ms)
-        celGainNode.gain.cancelScheduledValues(celAudioCtx.currentTime);
-        celGainNode.gain.setValueAtTime(0, celAudioCtx.currentTime);
-        celGainNode.gain.setValueAtTime(0, celAudioCtx.currentTime + 0.75);
-        celGainNode.gain.linearRampToValueAtTime(1, celAudioCtx.currentTime + 0.82);
-      }
-      a.play().catch(function(){});
-    }
-    setTimeout(showCelebrationUI, 680);
-  }
-}
-
-function checkWaterMilestones(prev, cur, goal) {
-  var pp=prev/goal, cp=cur/goal;
-  if (pp<0.5 && cp>=0.5 && !state.halfwaySoundPlayed) {
-    state.halfwaySoundPlayed=true; saveState();
-    setTimeout(playHalfwaySound, 200);
-    showToast('💧 Halfway — '+Math.round(goal*0.5)+' oz to go!');
-  }
-  if (pp<1 && cp>=1 && !state.celebrationShownToday) {
-    state.celebrationShownToday=true; saveState();
-    // Via text/voice — audio plays without gain node trick (less critical path)
-    var a = document.getElementById('celAudio');
-    if (a) { a.currentTime=0; a.play().catch(function(){}); }
-    setTimeout(showCelebrationUI, 680);
-  }
-}
-
-// ── CELEBRATION UI ──
-function showCelebrationUI() {
-  var s = state.waterStreak||0;
-  document.getElementById('celStreakText').textContent = s>0 ? s+'-day streak 🔥' : 'first one down — keep going';
-  document.getElementById('celOverlay').classList.add('active');
+var celTimer = null;
+function celebrate() {
+  celebrating = true;
+  audioUnlocked = true;
+  setAudioSession('playback');
+  var a = $('celAudio');
+  a.muted = false; a.volume = 1;
+  try { a.currentTime = 0; } catch (e) {}
+  var p = a.play();
+  if (p && p.catch) p.catch(function(){});
+  var s = displayStreak();
+  $('celStreakText').textContent = s > 1 ? s + '-day streak 🔥' : 'Day one. Do it again tomorrow.';
+  $('celOverlay').classList.add('active');
   launchParticles();
-  setTimeout(dismissCelebration, 9500);
+  clearTimeout(celTimer);
+  celTimer = setTimeout(dismissCelebration, 9500);
 }
-
 function dismissCelebration() {
-  document.getElementById('celOverlay').classList.remove('active');
-  var a=document.getElementById('celAudio');
-  if (a) { a.pause(); a.currentTime=0; }
-  if (celGainNode && celAudioCtx) {
-    celGainNode.gain.cancelScheduledValues(celAudioCtx.currentTime);
-    celGainNode.gain.setValueAtTime(0, celAudioCtx.currentTime);
-  }
+  clearTimeout(celTimer);
+  $('celOverlay').classList.remove('active');
+  var a = $('celAudio');
+  a.pause();
+  try { a.currentTime = 0; } catch (e) {}
+  celebrating = false;
+  setAudioSession('auto');
 }
+function testCelebration() { closeSettings(); celebrate(); }
 
 function launchParticles() {
-  var colors=['#47b8ff','#ffffff','#e8ff47','#47ffc8','#a8d8ff','#c8f0ff'];
-  for (var i=0;i<38;i++) {
-    (function(idx){
-      setTimeout(function(){
-        var p=document.createElement('div');
-        var sz=5+Math.random()*7, dur=1.9+Math.random()*2.3, rot=Math.floor(Math.random()*720);
-        p.style.cssText='position:fixed;pointer-events:none;z-index:10000;'+
-          'width:'+sz+'px;height:'+sz+'px;border-radius:'+(Math.random()>0.55?'2px':'50%')+';'+
-          'background:'+colors[idx%colors.length]+';left:'+(3+Math.random()*94)+'vw;top:-12px;'+
-          '--rot:'+rot+'deg;animation:particleFall '+dur+'s ease-in '+(idx*0.065)+'s forwards;';
-        document.body.appendChild(p);
-        setTimeout(function(){p.remove();},(dur+idx*0.065+0.6)*1000);
-      },0);
-    })(i);
+  var colors = ['#4aa3ff','#ffffff','#ff7d4d','#32d583','#a8d8ff','#c8f0ff'];
+  for (var i = 0; i < 40; i++) {
+    var p = document.createElement('div');
+    var sz = 5 + Math.random()*7, dur = 1.9 + Math.random()*2.3, delay = i*0.065;
+    p.style.cssText = 'position:fixed;pointer-events:none;z-index:10000;width:' + sz + 'px;height:' + sz + 'px;border-radius:' + (Math.random() > .55 ? '2px' : '50%') +
+      ';background:' + colors[i % colors.length] + ';left:' + (3 + Math.random()*94) + 'vw;top:-12px;--rot:' + Math.floor(Math.random()*720) + 'deg;animation:fall ' + dur + 's ease-in ' + delay + 's forwards;';
+    document.body.appendChild(p);
+    (function(el, ms){ setTimeout(function(){ el.remove(); }, ms); })(p, (dur + delay + 0.6) * 1000);
   }
 }
 
-// ── ENTRIES ──
-function addEntry(cal,prot,water,desc) {
+// ───────── WATER ─────────
+function checkWaterMilestones(prev) {
+  var goal = state.goals.water, cur = state.totals.water;
+  if (prev < goal*0.5 && cur >= goal*0.5 && cur < goal && !state.halfwaySoundPlayed) {
+    state.halfwaySoundPlayed = true; saveState();
+    setTimeout(playHalfwaySound, 200);
+    showToast('💧 Halfway there. ' + fmt(goal - cur) + ' oz to go');
+  }
+  if (prev < goal && cur >= goal && !state.celebrationShownToday) {
+    state.celebrationShownToday = true; saveState();
+    celebrate();
+  }
+}
+function addWater(oz) {
+  checkRollover();
+  var prev = state.totals.water;
+  state.totals.water += oz;
+  state.lastWaterAt = new Date().toISOString();
+  state.log.push({cal:0, prot:0, water:oz, desc:'Water', time:nowTime()});
+  saveState(); render();
+  playWaterAddSound(oz);
+  checkWaterMilestones(prev);
+}
+
+// ───────── ENTRIES ─────────
+function addEntry(cal, prot, water, desc, silent) {
+  checkRollover();
   var prevW = state.totals.water;
-  state.totals.cal+=(cal||0); state.totals.prot+=(prot||0); state.totals.water+=(water||0);
-  state.log.push({cal:cal,prot:prot,water:water,desc:desc,time:new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})});
+  state.totals.cal += cal||0; state.totals.prot += prot||0; state.totals.water += water||0;
+  if (water) state.lastWaterAt = new Date().toISOString();
+  state.log.push({cal:cal||0, prot:prot||0, water:water||0, desc:desc, time:nowTime()});
+  if (cal || prot) rememberRecent(desc, cal, prot);
   saveState(); render();
   playSuccessSound();
-  showToast('Added'+(cal?' '+cal+' cal':'')+(prot?' · '+prot+'g protein':'')+(water?' · '+water+' oz':''));
-  if (water) checkWaterMilestones(prevW, state.totals.water, state.goals.water);
+  if (!silent) showToast('Added' + (cal ? ' ' + fmt(cal) + ' cal' : '') + (prot ? ' · ' + prot + 'g protein' : '') + (water ? ' · ' + water + ' oz' : ''));
+  if (water) checkWaterMilestones(prevW);
 }
+function rememberRecent(desc, cal, prot) {
+  var key = desc.toLowerCase();
+  state.recent = state.recent.filter(function(r){ return r.desc.toLowerCase() !== key; });
+  state.recent.unshift({desc:desc, cal:cal||0, prot:prot||0});
+  state.recent = state.recent.slice(0, 8);
+}
+function addRecent(i) { var r = state.recent[i]; if (r) addEntry(r.cal, r.prot, 0, r.desc); }
 
+var lastDeleted = null;
 function deleteEntry(idx) {
-  var item=state.log[idx];
-  state.totals.cal  =Math.max(0,state.totals.cal  -(item.cal  ||0));
-  state.totals.prot =Math.max(0,state.totals.prot -(item.prot ||0));
-  state.totals.water=Math.max(0,state.totals.water-(item.water||0));
-  state.log.splice(idx,1); saveState(); render();
+  var item = state.log[idx]; if (!item) return;
+  state.totals.cal = Math.max(0, state.totals.cal - (item.cal||0));
+  state.totals.prot = Math.max(0, state.totals.prot - (item.prot||0));
+  state.totals.water = Math.max(0, state.totals.water - (item.water||0));
+  state.log.splice(idx, 1);
+  lastDeleted = {item:item, idx:idx};
+  saveState(); render();
+  showToast('Deleted ' + item.desc, 'Undo', undoDelete);
+}
+function undoDelete() {
+  if (!lastDeleted) return;
+  var it = lastDeleted.item;
+  state.log.splice(Math.min(lastDeleted.idx, state.log.length), 0, it);
+  state.totals.cal += it.cal||0; state.totals.prot += it.prot||0; state.totals.water += it.water||0;
+  lastDeleted = null;
+  saveState(); render(); hideToast();
 }
 
+// Understands: "650 cal", "650 kcal", "45g protein", "45 protein", "45p", "16 oz water".
 function parseInput(text) {
-  var lower=text.toLowerCase().trim(), cal=0,prot=0,water=0,m;
-  m=lower.match(/(\d+)\s*(cal(?:ories)?|kcal)/i); if(m) cal=parseInt(m[1]);
-  m=lower.match(/(\d+)\s*g(?:rams?)?\s*(?:of\s*)?protein/i)||lower.match(/(\d+)\s*protein/i); if(m) prot=parseInt(m[1]);
-  m=lower.match(/(\d+)\s*(?:oz|ounces?)/i);
-  if(m) water=parseInt(m[1]); else if(lower.includes('water')) water=8;
-  if(cal||prot||water){ addEntry(cal,prot,water,text.length>40?text.slice(0,40)+'...':text); return true; }
-  return false;
+  var s = text.trim(), lower = s.toLowerCase(), cal = 0, prot = 0, water = 0, m;
+  var rest = lower;
+  m = lower.match(/(\d+)\s*(?:k?cals?|calories|kcal)\b/); if (m) { cal = parseInt(m[1]); rest = rest.replace(m[0], ' '); }
+  m = lower.match(/(\d+)\s*(?:g|grams?)?\s*(?:of\s*)?protein/) || lower.match(/(\d+)\s*p\b/);
+  if (m) { prot = parseInt(m[1]); rest = rest.replace(m[0], ' '); }
+  m = lower.match(/(\d+)\s*(?:fl\.?\s*)?(?:oz|ounces?)\b/);
+  var mentionsWater = /\bwater\b/.test(lower);
+  // Only count ounces as water if it's water (so "8 oz steak 500 cal" doesn't count as water).
+  if (m && (mentionsWater || (!cal && !prot))) { water = parseInt(m[1]); rest = rest.replace(m[0], ' '); }
+  else if (!m && mentionsWater && !cal && !prot) water = 8;
+  if (!cal && !prot && !water) return false;
+
+  var name = rest.replace(/\bwater\b/, ' ').replace(/[,;+&]|\band\b/g, ' ').replace(/\s+/g, ' ').trim();
+  if (name.length > 32) name = name.slice(0, 32).trim() + '…';
+  var desc = name ? name.charAt(0).toUpperCase() + name.slice(1) : (cal || prot ? 'Food' : 'Water');
+  if (water && !cal && !prot) desc = 'Water';
+  addEntry(cal, prot, water, desc);
+  return true;
+}
+function parseManual() {
+  var inp = $('manualInput'), v = inp.value.trim();
+  if (!v) { inp.focus(); return; }
+  if (parseInput(v)) { inp.value = ''; inp.blur(); }
+  else showToast('Try “500 cal 40g protein”');
+}
+$('manualInput').addEventListener('keydown', function(e){ if (e.key === 'Enter') parseManual(); });
+
+// ───────── VOICE ─────────
+var recognition = null, isListening = false;
+function toggleVoice() {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { showToast('Voice not available here. Use the keyboard mic instead'); $('manualInput').focus(); return; }
+  isListening ? stopListening() : startListening(SR);
+}
+function startListening(SR) {
+  try {
+    recognition = new SR(); recognition.continuous = false; recognition.interimResults = false; recognition.lang = 'en-US';
+    recognition.onstart = function(){ isListening = true; $('micBtn').classList.add('listening'); $('voiceStatus').textContent = 'Listening… say “600 cal 40g protein”'; };
+    recognition.onresult = function(e){ var t = e.results[0][0].transcript; $('voiceStatus').textContent = '“' + t + '”'; if (!parseInput(t)) showToast('Couldn\'t understand that. Try typing it'); };
+    recognition.onerror = function(){ showToast('Voice didn\'t work. Use the keyboard mic instead'); stopListening(); };
+    recognition.onend = stopListening;
+    recognition.start();
+  } catch (e) { showToast('Voice not available here'); stopListening(); }
+}
+function stopListening() {
+  isListening = false;
+  if (recognition) { try { recognition.stop(); } catch (e) {} }
+  $('micBtn').classList.remove('listening');
+  setTimeout(function(){ if (!isListening) $('voiceStatus').textContent = ''; }, 2500);
 }
 
-function parseManual(){
-  var inp=document.getElementById('manualInput'), v=inp.value.trim();
-  if(!v) return;
-  if(parseInput(v)) inp.value='';
-  else showToast('Try: "500 cal, 40g protein"');
+// ───────── SETTINGS ─────────
+function openSettings(focusId) {
+  $('settingCal').value = state.goals.cal;
+  $('settingProt').value = state.goals.prot;
+  $('settingWater').value = state.goals.water;
+  $('sheet').classList.add('open');
+  if (focusId) setTimeout(function(){ $(focusId).focus(); $(focusId).select(); }, 350);
 }
-document.getElementById('manualInput').addEventListener('keydown',function(e){ if(e.key==='Enter') parseManual(); });
-
-// ── VOICE ──
-var recognition=null, isListening=false;
-function toggleVoice(){
-  if(!('webkitSpeechRecognition' in window)&&!('SpeechRecognition' in window)){ showToast('Voice not supported'); return; }
-  isListening ? stopListening() : startListening();
+function closeSettings() { document.activeElement && document.activeElement.blur(); $('sheet').classList.remove('open'); }
+function saveSettings() {
+  function val(id, d) { var n = parseInt($(id).value); return n > 0 ? n : d; }
+  state.goals.cal = val('settingCal', state.goals.cal);
+  state.goals.prot = val('settingProt', state.goals.prot);
+  state.goals.water = val('settingWater', state.goals.water);
+  saveState(); render(); closeSettings(); showToast('Goals saved');
 }
-function startListening(){
-  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  recognition=new SR(); recognition.continuous=false; recognition.interimResults=false; recognition.lang='en-US';
-  recognition.onstart=function(){ isListening=true; document.getElementById('voiceBtn').classList.add('listening'); document.getElementById('voiceBtnText').textContent='Listening...'; document.getElementById('voiceStatus').textContent='Say: "500 cal, 40g protein, 16 oz"'; };
-  recognition.onresult=function(e){ var t=e.results[0][0].transcript; document.getElementById('voiceStatus').textContent='"'+t+'"'; if(!parseInput(t)) showToast('Couldn\'t parse — try manual'); };
-  recognition.onerror=function(){ showToast('Voice error'); stopListening(); };
-  recognition.onend=stopListening;
-  recognition.start();
-}
-function stopListening(){
-  isListening=false; if(recognition) recognition.stop();
-  document.getElementById('voiceBtn').classList.remove('listening');
-  document.getElementById('voiceBtnText').textContent='Hold to Speak';
-  setTimeout(function(){ document.getElementById('voiceStatus').textContent=''; },2000);
+function resetDay() {
+  if (!confirm('Clear everything logged today?')) return;
+  state.totals = {cal:0, prot:0, water:0}; state.log = [];
+  state.halfwaySoundPlayed = false; state.celebrationShownToday = false;
+  saveState(); render(); closeSettings(); showToast('Today cleared');
 }
 
-// ── SETTINGS ──
-function openSettings(){ document.getElementById('settingCal').value=state.goals.cal; document.getElementById('settingProt').value=state.goals.prot; document.getElementById('settingWater').value=state.goals.water; document.getElementById('modalOverlay').classList.add('open'); }
-function closeSettings(){ document.getElementById('modalOverlay').classList.remove('open'); }
-function closeSettingsOutside(e){ if(e.target===document.getElementById('modalOverlay')) closeSettings(); }
-function saveSettings(){ state.goals.cal=parseInt(document.getElementById('settingCal').value)||3200; state.goals.prot=parseInt(document.getElementById('settingProt').value)||190; state.goals.water=parseInt(document.getElementById('settingWater').value)||110; saveState(); render(); closeSettings(); showToast('Goals saved'); }
-function resetDay(){ if(!confirm('Reset today\'s entries?')) return; state.totals={cal:0,prot:0,water:0}; state.log=[]; state.halfwaySoundPlayed=false; state.celebrationShownToday=false; saveState(); render(); closeSettings(); showToast('Day reset'); }
-
-// ── NOTIFICATIONS ──
-function scheduleWaterNotifications(){
-  if(!('Notification' in window)||Notification.permission!=='granted') return;
-  var now=new Date(), goal=state.goals.water;
-  [{h:10,msg:function(r){return r+' oz to go — start hydrating 💧';}},{h:14,msg:function(r){return r+' oz left — keep it up 💧';}},{h:18,msg:function(r){return r+' oz left — finish strong tonight 💧';}}]
-  .forEach(function(t){ var target=new Date(now); target.setHours(t.h,0,0,0); if(target<=now) return; setTimeout(function(){ var rem=Math.max(0,goal-state.totals.water); if(rem<=0) return; new Notification('Track. 💧',{body:t.msg(rem)}); },target-now); });
-}
-
-// ── TOAST ──
+// ───────── TOAST ─────────
 var toastTimer;
-function showToast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(function(){ t.classList.remove('show'); },2600); }
-
-// ── THEME ──
-function applyTheme(){ var h=new Date().getHours(); document.body.classList.toggle('light-mode',h>=7&&h<19); }
-
-// ── INIT ──
-loadState(); applyTheme(); render(); setInterval(applyTheme,60000);
-
-if('Notification' in window){
-  if(Notification.permission==='default'){ setTimeout(function(){ Notification.requestPermission().then(function(p){ if(p==='granted') scheduleWaterNotifications(); }); },2500); }
-  else if(Notification.permission==='granted'){ scheduleWaterNotifications(); }
+function showToast(msg, actionLabel, action) {
+  $('toastMsg').textContent = msg;
+  var b = $('toastAction');
+  if (actionLabel) { b.hidden = false; b.textContent = actionLabel; b.onclick = action; } else { b.hidden = true; b.onclick = null; }
+  $('toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, actionLabel ? 4500 : 2600);
 }
-if('serviceWorker' in navigator){ navigator.serviceWorker.register('/caltrack/sw.js'); }
+function hideToast() { $('toast').classList.remove('show'); }
+
+// ───────── NUDGE ─────────
+// A gentle reminder when you open the app and you're behind on water (at most every 3h).
+function maybeNudge() {
+  var cur = state.totals.water, behind = expectedWater() - cur;
+  if (cur >= state.goals.water || behind < 16) return;
+  var since = hoursSinceWater();
+  if (since !== null && since < 2) return;
+  if (state.lastNudgeAt && Date.now() - new Date(state.lastNudgeAt).getTime() < 3*3600e3) return;
+  state.lastNudgeAt = new Date().toISOString(); saveState();
+  setTimeout(function(){ showToast('💧 ' + fmt(behind) + ' oz behind. Grab a glass'); }, 800);
+}
+
+// ───────── INIT ─────────
+loadState();
+render();
+maybeNudge();
+setInterval(function(){ if (checkRollover()) render(); else renderWater(); }, 60000);
+document.addEventListener('visibilitychange', function(){
+  if (document.visibilityState === 'visible') { checkRollover(); render(); maybeNudge(); }
+});
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/caltrack/sw.js'); }
 </script>
 </body>
 </html>
