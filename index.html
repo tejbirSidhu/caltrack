@@ -1006,7 +1006,18 @@ setInterval(function(){ if (checkRollover()) render(); else { renderCoach(); ren
 document.addEventListener('visibilitychange', function(){
   if (document.visibilityState === 'visible') { checkRollover(); render(); maybeNudge(); }
 });
-if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/caltrack/sw.js'); }
+if ('serviceWorker' in navigator) {
+  // When a new version takes over, reload once so you see it right away.
+  var hadController = !!navigator.serviceWorker.controller, reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', function(){
+    if (!hadController || reloaded) return;
+    reloaded = true; location.reload();
+  });
+  navigator.serviceWorker.register('/caltrack/sw.js', {updateViaCache:'none'}).then(function(r){ r.update(); }).catch(function(){});
+  document.addEventListener('visibilitychange', function(){
+    if (document.visibilityState === 'visible') navigator.serviceWorker.getRegistration().then(function(r){ r && r.update(); });
+  });
+}
 </script>
 </body>
 </html>

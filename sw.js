@@ -1,5 +1,5 @@
 // Bump this name whenever files change so phones pick up the new version.
-const CACHE = 'track-v4';
+const CACHE = 'track-v5';
 const ASSETS = [
   '/caltrack/',
   '/caltrack/index.html',
@@ -9,7 +9,8 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
+  // cache:'reload' skips the browser's HTTP cache so we never store a stale copy.
+  e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))));
   self.skipWaiting();
 });
 
@@ -35,10 +36,10 @@ self.addEventListener('fetch', e => {
   // The page itself: try the network first so updates show up, fall back to cache offline.
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-cache' })
         .then(res => {
           const copy = res.clone();
-          caches.open(CACHE).then(c => c.put('/caltrack/index.html', copy));
+          if (res.ok) caches.open(CACHE).then(c => c.put('/caltrack/index.html', copy));
           return res;
         })
         .catch(() => caches.match('/caltrack/index.html').then(r => r || caches.match('/caltrack/')))
