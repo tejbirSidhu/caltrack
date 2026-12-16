@@ -1,5 +1,5 @@
 // Bump this name whenever files change so phones pick up the new version.
-const CACHE = 'track-v3';
+const CACHE = 'track-v4';
 const ASSETS = [
   '/caltrack/',
   '/caltrack/index.html',
@@ -51,7 +51,9 @@ self.addEventListener('fetch', e => {
     caches.match(req).then(cached => {
       const network = fetch(req)
         .then(res => {
-          if (res.ok && new URL(req.url).origin === location.origin) {
+          const u = new URL(req.url);
+          // Cache our own files plus the Google Fonts files, so the app looks right offline.
+          if ((res.ok && u.origin === location.origin) || ((res.ok || res.type === 'opaque') && /fonts\.(googleapis|gstatic)\.com$/.test(u.hostname))) {
             const copy = res.clone();
             caches.open(CACHE).then(c => c.put(req, copy));
           }
